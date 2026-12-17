@@ -19,8 +19,12 @@ class AlarmReceiver : BroadcastReceiver() {
 
         val alarmId = intent.getLongExtra(EXTRA_ALARM_ID, 0L)
         val title = intent.getStringExtra(EXTRA_ALARM_TITLE).orEmpty().ifBlank { "Outlet alarm" }
+        @Suppress("DEPRECATION")
         val wakeLock = (context.getSystemService(Context.POWER_SERVICE) as PowerManager)
-            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "OutletPopup:AlarmReceiver")
+            .newWakeLock(
+                PowerManager.PARTIAL_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
+                "OutletApp::AlarmWakeLock"
+            )
         wakeLock.acquire(WAKE_LOCK_TIMEOUT_MILLIS)
         try {
             val activityIntent = Intent(context, AlarmPopupActivity::class.java)
