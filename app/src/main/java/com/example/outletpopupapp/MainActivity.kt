@@ -64,6 +64,17 @@ class MainActivity : ComponentActivity() {
         callback.onReceiveValue(selectedUris?.takeIf { it.isNotEmpty() })
     }
 
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        waitingForNotificationPermission = false
+        if (granted) {
+            continueAlarmSetup()
+        } else {
+            failPendingAlarms("Allow notifications to show alarms on the lock screen.")
+        }
+    }
+
     private val screenWidth: Int
         get() = resources.displayMetrics.widthPixels
     private val screenHeight: Int
@@ -367,10 +378,7 @@ class MainActivity : ComponentActivity() {
         ) {
             if (waitingForNotificationPermission) return
             waitingForNotificationPermission = true
-            requestPermissions(
-                arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
-                REQUEST_NOTIFICATIONS
-            )
+            notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
             return
         }
 
@@ -447,21 +455,6 @@ class MainActivity : ComponentActivity() {
             getSystemService(NotificationManager::class.java).areNotificationsEnabled()
     }
 
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray
-    ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode != REQUEST_NOTIFICATIONS) return
-        waitingForNotificationPermission = false
-        if (grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            continueAlarmSetup()
-        } else {
-            failPendingAlarms("Allow notifications to show alarms on the lock screen.")
-        }
-    }
-
     private fun failPendingAlarms(message: String) {
         while (pendingAlarms.isNotEmpty()) {
             pendingAlarms.removeFirst()
@@ -499,7 +492,6 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
-        private const val REQUEST_NOTIFICATIONS = 3001
         private const val MAX_ALARM_TITLE_LENGTH = 120
     }
 }
