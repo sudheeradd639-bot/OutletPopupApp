@@ -3,8 +3,10 @@ package com.example.outletpopupapp
 import android.app.AlarmManager
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
@@ -95,6 +97,19 @@ class MainActivity : ComponentActivity() {
         if (granted) launchVoiceInput() else showBridgeMessage("Microphone permission is required for voice input.")
     }
 
+    private val audioPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (!granted) {
+            Toast.makeText(
+                this,
+                "You can still select audio files individually.",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+        if (filePathCallback != null) launchAudioFilePicker()
+    }
+
     private val filePickerLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -171,6 +186,34 @@ class MainActivity : ComponentActivity() {
         window.setLayout(1, 1)
     }
 
+    private fun audioReadPermission(): String =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            Manifest.permission.READ_MEDIA_AUDIO
+        } else {
+            Manifest.permission.READ_EXTERNAL_STORAGE
+        }
+
+    private fun launchAudioFilePicker() {
+        val contentIntent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            type = "audio/*"
+            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+            addCategory(Intent.CATEGORY_OPENABLE)
+        }
+        try {
+            filePickerLauncher.launch(
+                Intent.createChooser(contentIntent, "Select audio files")
+            )
+        } catch (exception: RuntimeException) {
+            filePathCallback?.onReceiveValue(null)
+            filePathCallback = null
+            Toast.makeText(
+                this,
+                "Unable to open audio picker: ${exception.message.orEmpty()}",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
     @Suppress("DEPRECATION")
     private fun createWindowContent() {
         panel = LinearLayout(this).apply {
@@ -224,26 +267,13 @@ class MainActivity : ComponentActivity() {
                     if (filePathCallback == null) return false
                     this@MainActivity.filePathCallback?.onReceiveValue(null)
                     this@MainActivity.filePathCallback = filePathCallback
-                    val contentIntent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                        type = "audio/*"
-                        putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-                        addCategory(Intent.CATEGORY_OPENABLE)
+                    val permission = audioReadPermission()
+                    if (checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) {
+                        launchAudioFilePicker()
+                    } else {
+                        audioPermissionLauncher.launch(permission)
                     }
-                    return try {
-                        filePickerLauncher.launch(
-                            Intent.createChooser(contentIntent, "Select audio files")
-                        )
-                        true
-                    } catch (exception: RuntimeException) {
-                        this@MainActivity.filePathCallback?.onReceiveValue(null)
-                        this@MainActivity.filePathCallback = null
-                        Toast.makeText(
-                            this@MainActivity,
-                            "Unable to open audio picker: ${exception.message.orEmpty()}",
-                            Toast.LENGTH_LONG
-                        ).show()
-                        true
-                    }
+                    return true
                 }
             }
             loadUrl("file:///android_asset/index.html")
