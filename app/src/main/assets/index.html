@@ -200,42 +200,177 @@
       gap: 14px;
     }
 
+    #screen-music {
+      --music-glass: rgba(255, 255, 255, 0.72);
+      --music-edge: rgba(255, 255, 255, 0.58);
+      --music-accent: #bb8b55;
+      --music-shadow: 0 18px 48px rgba(37, 31, 24, 0.13);
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 18% 8%, rgba(221, 193, 153, 0.30), transparent 38%),
+        radial-gradient(ellipse at 92% 38%, rgba(174, 193, 185, 0.28), transparent 42%),
+        linear-gradient(145deg, #f8f4ec, #e8e7e1 55%, #f5eee4);
+    }
+
+    body.dark #screen-music {
+      --music-glass: rgba(23, 31, 44, 0.76);
+      --music-edge: rgba(255, 255, 255, 0.12);
+      --music-accent: #d3ae79;
+      --music-shadow: 0 18px 48px rgba(0, 0, 0, 0.30);
+      background:
+        radial-gradient(ellipse at 12% 8%, rgba(108, 79, 48, 0.28), transparent 38%),
+        radial-gradient(ellipse at 92% 38%, rgba(34, 89, 84, 0.25), transparent 42%),
+        linear-gradient(145deg, #111720, #1a2330 55%, #121820);
+    }
+
+    #screen-music .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 560px;
+      padding-top: 18px;
+    }
+
+    #screen-music .top-nav h2 {
+      font-family: 'Playfair Display', serif;
+      letter-spacing: 0.2px;
+    }
+
     .music-card {
-      padding: 18px;
+      padding: 19px;
       margin-bottom: 14px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      box-shadow: var(--shadow);
+      border: 1px solid var(--music-edge);
+      border-radius: 23px;
+      background: var(--music-glass);
+      box-shadow: var(--music-shadow);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .music-hero {
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+      padding: 25px 20px 20px;
+    }
+
+    .music-hero::before {
+      content: "";
+      position: absolute;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      top: -150px;
+      left: calc(50% - 115px);
+      background: radial-gradient(circle, rgba(211, 174, 121, 0.32), transparent 70%);
+      pointer-events: none;
+    }
+
+    .music-eyebrow {
+      position: relative;
+      color: var(--music-accent);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 2.2px;
+    }
+
+    .vinyl-stage {
+      position: relative;
+      width: 194px;
+      height: 194px;
+      margin: 18px auto 16px;
+      display: grid;
+      place-items: center;
+      filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.22));
+    }
+
+    .vinyl-disc {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, transparent 0 17%, rgba(255,255,255,.15) 17.4% 17.8%, transparent 18.2% 28%, rgba(255,255,255,.1) 28.4% 28.8%, transparent 29.2% 40%, rgba(255,255,255,.1) 40.4% 40.8%, transparent 41.2% 52%, rgba(255,255,255,.08) 52.4% 52.8%, transparent 53.2% 64%, rgba(255,255,255,.08) 64.4% 64.8%, transparent 65.2% 76%, rgba(255,255,255,.08) 76.4% 76.8%, transparent 77.2%),
+        conic-gradient(from 25deg, #18212b, #424a50, #111820, #31383f, #10171e, #4a5054, #18212b);
+      transition: transform 0.25s ease;
+    }
+
+    .vinyl-disc::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: inherit;
+    }
+
+    .vinyl-label {
+      width: 68px;
+      height: 68px;
+      display: grid;
+      place-items: center;
+      border: 4px solid rgba(255, 255, 255, 0.22);
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #f5d6a5, #9e6d42 70%);
+      color: #281d14;
+      font-size: 23px;
+      box-shadow: 0 2px 12px #0005;
+    }
+
+    .vinyl-hole {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #17191c;
+      z-index: 1;
+    }
+
+    .vinyl-stage.is-playing .vinyl-disc {
+      animation: vinyl-spin 3.2s linear infinite;
+    }
+
+    @keyframes vinyl-spin { to { transform: rotate(360deg); } }
+
+    .music-track-name {
+      position: relative;
+      margin: 8px auto 5px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: 'Playfair Display', serif;
+      font-size: 21px;
+      font-weight: 700;
+    }
+
+    .music-track-position {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.4px;
+    }
+
+    .music-visualizer {
+      display: block;
+      width: 100%;
+      height: 54px;
+      margin: 12px 0 5px;
+      opacity: 0.85;
     }
 
     .music-file-input {
       width: 100%;
+      margin-top: 12px;
       padding: 10px;
-      border: 1px dashed var(--border);
+      border: 1px dashed var(--music-accent);
       border-radius: 12px;
       color: var(--text);
-      background: var(--bg);
+      background: rgba(255,255,255,0.2);
+      font-size: 12px;
     }
-
-    .music-track-name {
-      margin: 14px 0 4px;
-      overflow-wrap: anywhere;
-      font-size: 17px;
-      font-weight: 700;
-    }
-
-    .music-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin: 14px 0;
-    }
-
-    .music-controls .pill-btn { min-width: 46px; }
-    .music-controls .active { background: var(--primary); color: var(--primary-text); }
 
     .music-progress-row {
       display: grid;
@@ -249,54 +384,105 @@
 
     .music-progress-row input,
     .music-volume-row input,
-    .eq-band input { width: 100%; accent-color: var(--teal); }
+    .eq-band input {
+      width: 100%;
+      accent-color: var(--music-accent);
+    }
+
+    #musicSeek {
+      height: 5px;
+      border-radius: 10px;
+      box-shadow: 0 0 12px rgba(187, 139, 85, 0.48);
+    }
+
+    .music-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin: 16px 0 12px;
+    }
+
+    .music-controls .pill-btn {
+      min-width: 44px;
+      min-height: 42px;
+      border-color: var(--music-edge);
+      background: rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(8px);
+    }
+
+    body.dark .music-controls .pill-btn { background: rgba(255,255,255,0.06); }
+    .music-controls .active { color: var(--music-accent); border-color: var(--music-accent); }
+    .music-controls #musicPlayPause {
+      min-width: 58px;
+      min-height: 52px;
+      border: 0;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #d6b17e, #9c7044);
+      color: #21180f;
+      font-size: 18px;
+      box-shadow: 0 6px 20px rgba(156, 112, 68, 0.3);
+    }
 
     .music-volume-row {
       display: grid;
-      grid-template-columns: 65px 1fr;
+      grid-template-columns: 82px 1fr;
       align-items: center;
       gap: 10px;
       margin-top: 12px;
-      font-size: 12px;
       color: var(--muted);
+      font-size: 12px;
     }
 
-    .music-playlist {
-      max-height: 210px;
-      overflow-y: auto;
-      list-style: none;
-    }
-
-    .music-playlist li {
-      padding: 11px 12px;
-      border-bottom: 1px solid var(--border);
-      overflow-wrap: anywhere;
-      cursor: pointer;
-    }
-
-    .music-playlist li.active {
-      color: var(--primary);
-      background: color-mix(in srgb, var(--primary) 10%, transparent);
-      font-weight: 700;
+    .music-select {
+      padding: 9px;
+      border: 1px solid var(--music-edge);
+      border-radius: 10px;
+      background: var(--music-glass);
+      color: var(--text);
     }
 
     .music-eq-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 8px;
-      margin-top: 10px;
+      margin-top: 12px;
     }
 
     .eq-band { min-width: 0; text-align: center; }
     .eq-band label { display: block; font-size: 10px; color: var(--muted); }
     .eq-band input { height: 22px; }
 
-    .music-select {
-      padding: 9px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--bg);
+    .music-playlist {
+      max-height: 240px;
+      overflow-y: auto;
+      list-style: none;
+      margin-top: 10px;
+      scrollbar-color: var(--music-accent) transparent;
+    }
+
+    .music-playlist li {
+      position: relative;
+      padding: 12px 14px;
+      margin: 5px 0;
+      overflow: hidden;
+      border: 1px solid transparent;
+      border-radius: 12px;
       color: var(--text);
+      font-size: 13px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, transform 0.2s;
+    }
+
+    .music-playlist li:hover { transform: translateX(2px); }
+    .music-playlist li.active {
+      border-color: rgba(187, 139, 85, 0.35);
+      background: linear-gradient(100deg, rgba(187,139,85,0.2), rgba(187,139,85,0.04));
+      color: var(--music-accent);
+      font-weight: 700;
     }
 
     .tool-tile {
@@ -1338,27 +1524,32 @@
       <span></span>
     </div>
 
-    <div class="music-card">
-      <label class="suite-label" for="musicFiles">LOCAL AUDIO PLAYLIST</label>
-      <input id="musicFiles" class="music-file-input" type="file" accept="audio/*" multiple>
+    <div id="musicHero" class="music-card music-hero">
+      <div class="music-eyebrow">OUTLET • SIGNATURE AUDIO</div>
+      <div id="vinylStage" class="vinyl-stage">
+        <div class="vinyl-disc"><div class="vinyl-label">♫</div><div class="vinyl-hole"></div></div>
+      </div>
       <div id="musicTrackName" class="music-track-name">Select audio files to begin</div>
-      <div id="musicTrackPosition" class="sub-caption">No tracks loaded</div>
+      <div id="musicTrackPosition" class="music-track-position">No tracks loaded</div>
+      <canvas id="musicVisualizer" class="music-visualizer" aria-hidden="true"></canvas>
       <div class="music-progress-row">
         <span id="musicCurrentTime">0:00</span>
         <input id="musicSeek" type="range" min="0" max="1000" value="0" aria-label="Seek through track" disabled>
         <span id="musicTotalTime">0:00</span>
       </div>
       <div class="music-controls">
-        <button id="musicShuffle" class="pill-btn" onclick="toggleMusicShuffle()" aria-pressed="false">🔀 Shuffle</button>
+        <button id="musicShuffle" class="pill-btn" onclick="toggleMusicShuffle()" aria-label="Toggle shuffle" aria-pressed="false">🔀</button>
         <button class="pill-btn" onclick="playPreviousTrack()" aria-label="Previous track">⏮</button>
-        <button id="musicPlayPause" class="pill-btn dark" onclick="toggleMusicPlayback()" aria-label="Play">▶ Play</button>
+        <button id="musicPlayPause" class="pill-btn dark" onclick="toggleMusicPlayback()" aria-label="Play">▶</button>
         <button class="pill-btn" onclick="playNextTrack(false)" aria-label="Next track">⏭</button>
-        <button id="musicRepeat" class="pill-btn" onclick="toggleMusicRepeat()" aria-pressed="false">🔁 Repeat off</button>
+        <button id="musicRepeat" class="pill-btn" onclick="toggleMusicRepeat()" aria-label="Toggle repeat" aria-pressed="false">🔁</button>
       </div>
       <label class="music-volume-row" for="musicVolume">
-        <span>🔊 Volume</span>
+        <span>VOLUME</span>
         <input id="musicVolume" type="range" min="0" max="1" step="0.01" value="0.85">
       </label>
+      <label class="suite-label" for="musicFiles" style="display:block;margin-top:18px">ADD LOCAL TRACKS</label>
+      <input id="musicFiles" class="music-file-input" type="file" accept="audio/*" multiple>
     </div>
 
     <div class="music-card">
@@ -1391,7 +1582,7 @@
     </div>
 
     <div class="music-card">
-      <div class="suite-label">PLAYLIST</div>
+      <div class="music-eyebrow">YOUR COLLECTION</div>
       <ol id="musicPlaylist" class="music-playlist" aria-label="Audio playlist"></ol>
     </div>
   </div>
@@ -2073,6 +2264,10 @@
   let musicAudioContext = null;
   let musicSourceNode = null;
   let musicEqNodes = [];
+  let musicAnalyser = null;
+  let musicVisualFrame = null;
+  const musicVisualizer = document.getElementById('musicVisualizer');
+  const musicVisualizerContext = musicVisualizer.getContext('2d');
   const musicEqPresets = {
     normal: [0, 0, 0, 0, 0],
     bass: [9, 6, 2, 0, 0],
@@ -2113,6 +2308,7 @@
       item.textContent = `${index + 1}. ${track.name}`;
       item.classList.toggle('active', index === currentMusicTrack);
       item.setAttribute('aria-current', index === currentMusicTrack ? 'true' : 'false');
+      if (index === currentMusicTrack) item.setAttribute('aria-label', `Now playing: ${track.name}`);
       item.addEventListener('click', () => playMusicTrack(index));
       playlist.appendChild(item);
     });
@@ -2137,13 +2333,25 @@
           if (index < musicEqNodes.length - 1) {
             filter.connect(musicEqNodes[index + 1]);
           } else {
-            filter.connect(musicAudioContext.destination);
+            musicAnalyser = musicAudioContext.createAnalyser();
+            musicAnalyser.fftSize = 128;
+            musicAnalyser.smoothingTimeConstant = 0.78;
+            filter.connect(musicAnalyser);
+            musicAnalyser.connect(musicAudioContext.destination);
           }
         });
         applyMusicEqPreset(document.getElementById('musicEqPreset').value);
       } catch (error) {
         console.error('Unable to initialize audio equalizer', error);
         musicEqNodes = [];
+        musicAnalyser = null;
+        if (musicAudioContext && musicAudioContext.state !== 'closed') {
+          musicAudioContext.close().catch(closeError =>
+            console.error('Unable to close audio processing context', closeError)
+          );
+        }
+        musicAudioContext = null;
+        musicSourceNode = null;
         return;
       }
     }
@@ -2261,6 +2469,55 @@
     }
   }
 
+  function drawMusicVisualizer() {
+    if (!musicAnalyser) return;
+    const bounds = musicVisualizer.getBoundingClientRect();
+    const width = Math.max(1, Math.round(bounds.width * window.devicePixelRatio));
+    const height = Math.max(1, Math.round(bounds.height * window.devicePixelRatio));
+    if (musicVisualizer.width !== width || musicVisualizer.height !== height) {
+      musicVisualizer.width = width;
+      musicVisualizer.height = height;
+    }
+
+    const data = new Uint8Array(musicAnalyser.frequencyBinCount);
+    musicAnalyser.getByteFrequencyData(data);
+    musicVisualizerContext.clearRect(0, 0, width, height);
+    const count = 32;
+    const gap = Math.max(2, width / 180);
+    const barWidth = (width - gap * (count - 1)) / count;
+    const baseY = height * 0.92;
+    const accent = getComputedStyle(document.getElementById('screen-music'))
+      .getPropertyValue('--music-accent').trim() || '#bb8b55';
+    const gradient = musicVisualizerContext.createLinearGradient(0, 0, 0, height);
+    gradient.addColorStop(0, 'rgba(255,255,255,0.95)');
+    gradient.addColorStop(0.35, accent);
+    gradient.addColorStop(1, 'rgba(116,83,52,0.2)');
+    musicVisualizerContext.fillStyle = gradient;
+    for (let index = 0; index < count; index++) {
+      const sample = data[Math.floor(index * data.length / count)] / 255;
+      const barHeight = Math.max(height * 0.06, sample * height * 0.82);
+      const x = index * (barWidth + gap);
+      musicVisualizerContext.beginPath();
+      musicVisualizerContext.roundRect(x, baseY - barHeight, barWidth, barHeight, barWidth / 2);
+      musicVisualizerContext.fill();
+    }
+    musicVisualFrame = requestAnimationFrame(drawMusicVisualizer);
+  }
+
+  function startMusicVisualizer() {
+    document.getElementById('vinylStage').classList.add('is-playing');
+    if (!musicAnalyser || musicVisualFrame !== null) return;
+    musicVisualFrame = requestAnimationFrame(drawMusicVisualizer);
+  }
+
+  function stopMusicVisualizer() {
+    document.getElementById('vinylStage').classList.remove('is-playing');
+    if (musicVisualFrame !== null) {
+      cancelAnimationFrame(musicVisualFrame);
+      musicVisualFrame = null;
+    }
+  }
+
   document.getElementById('musicSeek').addEventListener('input', event => {
     if (Number.isFinite(musicAudio.duration) && musicAudio.duration > 0) {
       musicAudio.currentTime = Number(event.target.value) / 1000 * musicAudio.duration;
@@ -2275,10 +2532,14 @@
   musicAudio.addEventListener('play', () => {
     document.getElementById('musicPlayPause').textContent = '⏸ Pause';
     document.getElementById('musicPlayPause').setAttribute('aria-label', 'Pause');
+    document.getElementById('musicHero').classList.add('is-playing');
+    startMusicVisualizer();
   });
   musicAudio.addEventListener('pause', () => {
     document.getElementById('musicPlayPause').textContent = '▶ Play';
     document.getElementById('musicPlayPause').setAttribute('aria-label', 'Play');
+    document.getElementById('musicHero').classList.remove('is-playing');
+    stopMusicVisualizer();
   });
   musicAudio.addEventListener('ended', () => playNextTrack(true));
 

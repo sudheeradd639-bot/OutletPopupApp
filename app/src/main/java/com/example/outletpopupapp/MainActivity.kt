@@ -1,6 +1,5 @@
 package com.example.outletpopupapp
 
-import android.app.Activity
 import android.app.AlarmManager
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -26,8 +25,12 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import kotlin.math.max
+import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient.FileChooserParams
 
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
     private lateinit var panel: LinearLayout
     private lateinit var webView: WebView
     private lateinit var resizeHandle: TextView
@@ -46,6 +49,20 @@ class MainActivity : Activity() {
     private val pendingAlarms = ArrayDeque<AlarmRequest>()
     private var waitingForSpecialAccess: SpecialAccess? = null
     private var waitingForNotificationPermission = false
+    private var filePathCallback: ValueCallback<Array<Uri>>? = null
+
+    private val filePickerLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val callback = filePathCallback ?: return@registerForActivityResult
+        filePathCallback = null
+        val selectedUris = if (result.resultCode == RESULT_OK && result.data != null) {
+            FileChooserParams.parseResult(result.resultCode, result.data)
+        } else {
+            null
+        }
+        callback.onReceiveValue(selectedUris?.takeIf { it.isNotEmpty() })
+    }
 
     private val screenWidth: Int
         get() = resources.displayMetrics.widthPixels
@@ -125,7 +142,37 @@ class MainActivity : Activity() {
             settings.domStorageEnabled = true
             addJavascriptInterface(AndroidBridge(), "AndroidBridge")
             webViewClient = WebViewClient()
-            webChromeClient = WebChromeClient()
+            webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(
+                    webView: WebView?,
+                    filePathCallback: ValueCallback<Array<Uri>>?,
+                    fileChooserParams: FileChooserParams?
+                ): Boolean {
+                    if (filePathCallback == null) return false
+                    this@MainActivity.filePathCallback?.onReceiveValue(null)
+                    this@MainActivity.filePathCallback = filePathCallback
+                    val contentIntent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                        type = "audio/*"
+                        putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                    }
+                    return try {
+                        filePickerLauncher.launch(
+                            Intent.createChooser(contentIntent, "Select audio files")
+                        )
+                        true
+                    } catch (exception: RuntimeException) {
+                        this@MainActivity.filePathCallback?.onReceiveValue(null)
+                        this@MainActivity.filePathCallback = null
+                        Toast.makeText(
+                            this@MainActivity,
+                            "Unable to open audio picker: ${exception.message.orEmpty()}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                        true
+                    }
+                }
+            }
             loadUrl("file:///android_asset/index.html")
         }
         panel.addView(
@@ -427,6 +474,8 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        filePathCallback?.onReceiveValue(null)
+        filePathCallback = null
         if (::webView.isInitialized) {
             webView.stopLoading()
             webView.destroy()
@@ -469,10 +518,31 @@ internal object AlarmScheduler {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        alarmManager.setAlarmClock(
-            AlarmManager.AlarmClockInfo(alarm.triggerAtMillis, showIntent),
-            operation
-        )
+        try {
+            alarmManager.setAlarmClock(
+                AlarmManager.AlarmClockInfo(alarm.triggerAtMillis, showIntent),
+                operation
+            )
+        } catch (securityException: SecurityException) {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    alarmManager.setExactAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP,
+                        alarm.triggerAtMillis,
+                        operation
+                    )
+                } else {
+                    alarmManager.setExact(
+                        AlarmManager.RTC_WAKEUP,
+                        alarm.triggerAtMillis,
+                        operation
+                    )
+                }
+            } catch (fallbackException: SecurityException) {
+                fallbackException.addSuppressed(securityException)
+                throw fallbackException
+            }
+        }
     }
 
     fun cancel(context: Context, id: Long) {

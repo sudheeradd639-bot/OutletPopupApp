@@ -8,8 +8,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
+import android.util.Log
 
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -21,13 +23,35 @@ class AlarmReceiver : BroadcastReceiver() {
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "OutletPopup:AlarmReceiver")
         wakeLock.acquire(WAKE_LOCK_TIMEOUT_MILLIS)
         try {
-            showAlarmNotification(context, alarmId, title)
+            val activityIntent = Intent(context, AlarmPopupActivity::class.java)
+                .setAction(ACTION_ALARM)
+                .setData(Uri.parse("outlet://alarm/$alarmId"))
+                .putExtra(EXTRA_ALARM_ID, alarmId)
+                .putExtra(EXTRA_ALARM_TITLE, title)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            val activityPendingIntent = PendingIntent.getActivity(
+                context,
+                alarmId.hashCode(),
+                activityIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            showAlarmNotification(context, alarmId, title, activityPendingIntent)
+            try {
+                context.startActivity(activityIntent)
+            } catch (exception: RuntimeException) {
+                Log.w(TAG, "Direct alarm activity launch blocked; full-screen notification remains", exception)
+            }
         } finally {
             if (wakeLock.isHeld) wakeLock.release()
         }
     }
 
-    private fun showAlarmNotification(context: Context, alarmId: Long, title: String) {
+    private fun showAlarmNotification(
+        context: Context,
+        alarmId: Long,
+        title: String,
+        activityPendingIntent: PendingIntent
+    ) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
@@ -45,18 +69,6 @@ class AlarmReceiver : BroadcastReceiver() {
             manager.createNotificationChannel(channel)
         }
 
-        val activityIntent = Intent(context, AlarmPopupActivity::class.java)
-            .setAction(ACTION_ALARM)
-            .setData(android.net.Uri.parse("outlet://alarm/$alarmId"))
-            .putExtra(EXTRA_ALARM_ID, alarmId)
-            .putExtra(EXTRA_ALARM_TITLE, title)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        val activityPendingIntent = PendingIntent.getActivity(
-            context,
-            alarmId.hashCode(),
-            activityIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(context, CHANNEL_ID)
         } else {
@@ -84,6 +96,7 @@ class AlarmReceiver : BroadcastReceiver() {
         const val EXTRA_ALARM_ID = "com.example.outletpopupapp.EXTRA_ALARM_ID"
         const val EXTRA_ALARM_TITLE = "com.example.outletpopupapp.EXTRA_ALARM_TITLE"
         const val CHANNEL_ID = "outlet_alarms"
+        private const val TAG = "OutletAlarmReceiver"
         private const val WAKE_LOCK_TIMEOUT_MILLIS = 10_000L
     }
 }
