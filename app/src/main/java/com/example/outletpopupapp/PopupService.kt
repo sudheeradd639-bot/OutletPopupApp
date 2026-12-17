@@ -3,6 +3,7 @@ package com.example.outletpopupapp
 import android.app.Service
 import android.app.AlertDialog
 import android.content.Intent
+import android.view.ContextThemeWrapper
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
@@ -19,6 +20,7 @@ import android.webkit.WebViewClient
 import android.webkit.JsResult
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import kotlin.math.min
 
 class PopupService : Service() {
@@ -118,7 +120,8 @@ class PopupService : Service() {
             dp(48)
         ))
 
-        val page = WebView(this).apply {
+        val webViewContext = ContextThemeWrapper(applicationContext, R.style.AppTheme)
+        val page = WebView(webViewContext).apply {
             setBackgroundColor(Color.WHITE)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -154,7 +157,18 @@ class PopupService : Service() {
         ))
 
         popupView = popup
-        windowManager.addView(popup, windowParams)
+        try {
+            windowManager.addView(popup, windowParams)
+        } catch (exception: Exception) {
+            popupView = null
+            webView = null
+            page.destroy()
+            Toast.makeText(
+                applicationContext,
+                exception.message ?: exception.toString(),
+                Toast.LENGTH_LONG
+            ).show()
+        }
     }
 
     private fun createHeaderButton(

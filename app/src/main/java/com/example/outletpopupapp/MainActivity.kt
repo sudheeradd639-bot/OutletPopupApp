@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 
 class MainActivity : Activity() {
     private lateinit var permissionButton: Button
@@ -93,7 +94,15 @@ class MainActivity : Activity() {
 
     private fun startPopup() {
         if (canDrawOverlays()) {
-            startService(Intent(this, PopupService::class.java))
+            try {
+                startService(Intent(this, PopupService::class.java))
+            } catch (exception: Exception) {
+                Toast.makeText(
+                    applicationContext,
+                    exception.message ?: exception.toString(),
+                    Toast.LENGTH_LONG
+                ).show()
+            }
         } else {
             requestOverlayPermission()
         }
