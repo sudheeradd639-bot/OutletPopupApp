@@ -510,7 +510,7 @@ class MainActivity : ComponentActivity() {
 
     private fun showBridgeMessage(message: String) {
         runOnUiThread {
-            if (::webView.isInitialized && !webView.isDestroyed) {
+            if (::webView.isInitialized && !isFinishing) {
                 val encoded = org.json.JSONObject.quote(message)
                 webView.evaluateJavascript("window.onBridgeMessage?.($encoded)", null)
             } else {
