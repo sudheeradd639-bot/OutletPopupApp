@@ -1028,6 +1028,10 @@
     <h3>New Task</h3>
     <input type="text" id="newTaskTitle" class="modal-field" placeholder="Task title (e.g., Buy Fresh Groceries)" />
     <input type="time" id="newTaskTime" class="modal-field" value="18:15" />
+    <label style="display:flex;align-items:center;gap:8px;margin:4px 0 14px;font-size:13px;color:var(--muted);">
+      <input type="checkbox" id="newTaskAlarm" style="width:auto;margin:0;">
+      Ring a one-time alarm at this task time
+    </label>
     <div class="cat-pills">
       <div class="cat-pill-opt selected" onclick="selectModalCat('Personal', this)">Personal</div>
       <div class="cat-pill-opt" onclick="selectModalCat('Work', this)">Work</div>
@@ -1362,18 +1366,26 @@
     const item = todos.find(x => x.id === id);
     if (!item) return;
     item.done = !item.done;
+    if (item.done && item.alarmEnabled && window.AndroidBridge) {
+      window.AndroidBridge.cancelAlarm(item.id);
+    }
     if (item.done) playCompletionFeedback(item.title);
     renderTodos();
   }
 
   function deleteTodo(id) {
     triggerHaptic();
+    const item = todos.find(x => x.id === id);
+    if (item && item.alarmEnabled && window.AndroidBridge) {
+      window.AndroidBridge.cancelAlarm(item.id);
+    }
     todos = todos.filter(x => x.id !== id);
     renderTodos();
   }
 
   function openNewTaskModal() {
     document.getElementById('newTaskTitle').value = '';
+    document.getElementById('newTaskAlarm').checked = false;
     document.getElementById('newTaskModal').classList.add('open');
     setTimeout(() => document.getElementById('newTaskTitle').focus(), 80);
   }
@@ -1387,7 +1399,23 @@
     const title = document.getElementById('newTaskTitle').value.trim();
     const time = document.getElementById('newTaskTime').value;
     if (!title) return;
-    todos.unshift({ id: Date.now(), title, category: modalCategory, time, done: false });
+    const task = {
+      id: Date.now(), title, category: modalCategory, time,
+      alarmEnabled: document.getElementById('newTaskAlarm').checked,
+      done: false
+    };
+    todos.unshift(task);
+    if (task.alarmEnabled && time) {
+      const [hours, minutes] = time.split(':').map(Number);
+      const trigger = new Date();
+      trigger.setHours(hours, minutes, 0, 0);
+      if (trigger.getTime() <= Date.now()) trigger.setDate(trigger.getDate() + 1);
+      if (window.AndroidBridge) {
+        window.AndroidBridge.scheduleAlarm(task.id, task.title, trigger.getTime());
+      } else {
+        alert('Alarms are available in the Outlet Android app.');
+      }
+    }
     closeNewTaskModal();
     renderTodos();
   }

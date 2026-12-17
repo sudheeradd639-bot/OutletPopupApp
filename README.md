@@ -9,6 +9,12 @@ close it.
 The window is part of the Outlet app and does not appear over other apps. It
 does not require `SYSTEM_ALERT_WINDOW` permission or a background service.
 
+Timed tasks can optionally schedule a one-time alarm for the next occurrence of
+their selected time. Android may ask for notification, exact-alarm, and
+full-screen notification access. The alarm card can appear over the lock screen;
+when the device is unlocked, Android may show it as a heads-up notification
+instead. Alarm volume follows the device's system alarm-volume setting.
+
 ## Build
 
 Open the project in Android Studio or build it with Gradle:
