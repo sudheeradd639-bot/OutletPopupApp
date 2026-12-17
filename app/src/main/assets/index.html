@@ -1960,6 +1960,10 @@
       alert('Choose a future alarm time.');
       return;
     }
+    if (alarmAt !== null && title.length > 120) {
+      alert('Task titles with alarms must be 120 characters or fewer.');
+      return;
+    }
     const task = {
       id: Date.now(), title, category: modalCategory,
       time: alarmValue ? alarmValue.slice(11, 16) : '',
