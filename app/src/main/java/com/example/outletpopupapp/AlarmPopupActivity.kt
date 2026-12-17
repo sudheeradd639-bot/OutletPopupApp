@@ -2,7 +2,9 @@ package com.example.outletpopupapp
 
 import android.app.Activity
 import android.app.NotificationManager
+import android.content.Context
 import android.graphics.Color
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.media.AudioAttributes
 import android.media.MediaPlayer
@@ -12,6 +14,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.VibrationEffect
 import android.os.Vibrator
+import android.os.VibratorManager
 import android.view.Gravity
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -56,32 +59,36 @@ class AlarmPopupActivity : Activity() {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(24), dp(24), dp(24), dp(24))
+            setPadding(dp(30), dp(30), dp(30), dp(30))
             background = GradientDrawable().apply {
-                setColor(Color.WHITE)
+                setColor(Color.rgb(30, 30, 46))
                 cornerRadius = dp(20).toFloat()
             }
             elevation = dp(12).toFloat()
         }
         card.addView(TextView(this).apply {
-            text = "⏰  ALARM"
+            text = "⏰ OUTLET ALARM"
             textSize = 14f
-            setTextColor(Color.rgb(211, 47, 47))
+            setTextColor(Color.rgb(255, 107, 107))
+            typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
-        }, matchWrap().apply { bottomMargin = dp(12) })
+        })
         card.addView(TextView(this).apply {
-            text = title.ifBlank { "Outlet alarm" }
+            text = title.ifBlank { "Task Reminder" }
             textSize = 22f
-            setTextColor(Color.rgb(30, 41, 59))
+            setTextColor(Color.WHITE)
+            typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
             maxLines = 3
-        }, matchWrap().apply { bottomMargin = dp(20) })
+            setPadding(0, dp(12), 0, dp(24))
+        })
         card.addView(Button(this).apply {
             text = "Stop Alarm"
             textSize = 16f
             setTextColor(Color.WHITE)
-            setBackgroundColor(Color.rgb(211, 47, 47))
-            setOnClickListener { stopAlarm() }
+            setBackgroundColor(Color.rgb(230, 57, 70))
+            setPadding(dp(30), dp(12), dp(30), dp(12))
+            setOnClickListener { stopAlarmAndFinish() }
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52)))
         setContentView(card)
 
@@ -93,7 +100,12 @@ class AlarmPopupActivity : Activity() {
     }
 
     private fun startAlarmEffects() {
-        vibrator = getSystemService(VIBRATOR_SERVICE) as Vibrator
+        vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+        } else {
+            @Suppress("DEPRECATION")
+            getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+        }
         val pattern = longArrayOf(0, 900, 450, 900)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             vibrator?.vibrate(VibrationEffect.createWaveform(pattern, 0))
@@ -151,7 +163,7 @@ class AlarmPopupActivity : Activity() {
         }
     }
 
-    private fun stopAlarm() {
+    private fun stopAlarmAndFinish() {
         getSystemService(NotificationManager::class.java).cancel(alarmId.hashCode())
         ringtone?.stop()
         ringtone = null
@@ -168,11 +180,6 @@ class AlarmPopupActivity : Activity() {
     override fun onBackPressed() {
         // Keep the alarm active until the explicit Stop Alarm action is tapped.
     }
-
-    private fun matchWrap() = LinearLayout.LayoutParams(
-        ViewGroup.LayoutParams.MATCH_PARENT,
-        ViewGroup.LayoutParams.WRAP_CONTENT
-    )
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
