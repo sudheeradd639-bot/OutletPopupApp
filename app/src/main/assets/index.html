@@ -1,32 +1,1550 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Outlet</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Personal Digital Assistant</title>
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      color-scheme: light;
-      font-family: system-ui, sans-serif;
-      color: #263238;
-      background: #fff;
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+      --primary: #111827;
+      --primary-text: #ffffff;
+      --teal: #10b981;
     }
-    body {
+
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+      --primary: #f8fafc;
+      --primary-text: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
       margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
       min-height: 100vh;
-      display: grid;
-      place-items: center;
+      width: 100%;
+      overflow-x: hidden;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    .view {
+      display: none;
+      width: 100%;
+      min-height: 100vh;
+    }
+
+    .view.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 1. WELCOME SPLASH SCREEN */
+    #splashView {
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      cursor: pointer;
       text-align: center;
     }
-    main { padding: 24px; }
-    h1 { margin: 0 0 8px; color: #1565c0; }
-    p { margin: 0; line-height: 1.5; }
+
+    .splash-welcome {
+      font-family: 'Alex Brush', cursive;
+      font-size: 74px;
+      font-weight: 400;
+      color: #cbd5e1;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      margin-bottom: 24px;
+      user-select: none;
+    }
+
+    body.dark .splash-welcome {
+      color: #475569;
+    }
+
+    .splash-card {
+      background: var(--card);
+      border-radius: 26px;
+      padding: 26px 32px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .splash-greet {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .splash-time {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 6px;
+    }
+
+    .splash-time span {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .splash-date {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* 2. DASHBOARD */
+    .container {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 20px 18px 40px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dash-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+
+    .suite-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .dash-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .round-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+
+    .book-hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 34px 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      margin-bottom: 16px;
+    }
+
+    .cursive-book-title {
+      font-family: 'Alex Brush', cursive;
+      font-size: 46px;
+      font-weight: 400;
+      line-height: 1.15;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .sub-caption {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .tool-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px 14px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+
+    .tile-icon {
+      font-size: 26px;
+      margin-bottom: 12px;
+    }
+
+    .tile-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    /* COMMON TOP BAR */
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .top-nav h2 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .reset-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* 3. 500 PAGES BOOK */
+    #bookView {
+      background: #fffdf8;
+      color: #1a1a1a;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .book-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: #f8f5ec;
+      border-bottom: 1px solid #e6dec8;
+    }
+
+    .book-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 16px;
+      background: #fffdf8;
+      border-bottom: 1px dashed #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .book-meta-bar input[type="date"] {
+      border: none;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1e293b;
+      outline: none;
+    }
+
+    .day-badge {
+      background: #f1f5f9;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .book-tools-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      background: #faf7ef;
+      border-bottom: 1px solid #e6dec8;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .seg-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .seg-btns button {
+      padding: 6px 11px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .seg-btns button.active {
+      background: #111827;
+      color: #ffffff;
+      border-color: #111827;
+    }
+
+    .pen-palette {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pen-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e1;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+
+    .pen-dot.active {
+      border: 3px solid #111827;
+      transform: scale(1.18);
+    }
+
+    .dot-black  { background: #000000; }
+    .dot-blue   { background: #0044cc; }
+    .dot-red    { background: #d90429; }
+    .dot-purple { background: #7209b7; }
+
+    .book-canvas-area {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background-image: repeating-linear-gradient(transparent, transparent 29px, #e2e8f0 30px);
+      overflow: hidden;
+    }
+
+    #bookTextArea {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      padding: 6px 16px;
+      font-size: 17px;
+      line-height: 30px;
+      resize: none;
+      outline: none;
+      color: #000000;
+    }
+
+    #bookDrawCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      display: none;
+    }
+
+    .book-bottom-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      background: #f8f5ec;
+      border-top: 1px solid #e6dec8;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .book-bottom-bar button {
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #111827;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* 4. TO-DO LIST */
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+    }
+
+    .filter-pill {
+      padding: 8px 16px;
+      border-radius: 99px;
+      border: none;
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .white-card {
+      background: var(--card);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .card-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .card-top-row h3 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .sort-tag {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .todo-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .todo-row:last-child {
+      border-bottom: none;
+      padding-bottom: 4px;
+    }
+
+    .todo-row-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .square-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.8px solid #9ca3af;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: transparent;
+      flex-shrink: 0;
+    }
+
+    .todo-row.done .square-check {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .todo-name {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .todo-row.done .todo-name {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .todo-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .del-box-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: none;
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .full-black-btn {
+      width: 100%;
+      background: var(--primary);
+      color: var(--primary-text);
+      border: none;
+      padding: 16px;
+      border-radius: 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+    }
+
+    /* 5. TO-DO SETTINGS */
+    .settings-group-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .setting-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .setting-item:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .setting-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .setting-desc {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .setting-val {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #d1d5db;
+      transition: 0.25s;
+      border-radius: 99px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.25s;
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    input:checked + .slider {
+      background-color: var(--teal);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    .settings-footer-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px;
+      position: sticky;
+      bottom: 0;
+    }
+
+    .settings-footer-bar button {
+      padding: 9px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* MODALS */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 60;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--card);
+      color: var(--text);
+      width: 100%;
+      max-width: 360px;
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+
+    .modal-card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .modal-field {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .cat-pills {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .cat-pill-opt {
+      flex: 1;
+      padding: 9px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .cat-pill-opt.selected {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .modal-btns button {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* TIMER, COUNTER, STEPS */
+    .big-num {
+      font-size: 42px;
+      font-weight: 700;
+      text-align: center;
+      margin: 16px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .pill-btn.dark {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
   </style>
 </head>
 <body>
-  <main>
-    <h1>Outlet</h1>
-    <p>Your content can be added to this page.</p>
-  </main>
+
+<!-- 1. WELCOME SPLASH SCREEN -->
+<div id="splashView" class="view active" onclick="openView('homeView')">
+  <div class="splash-welcome">Welcome</div>
+  <div class="splash-card">
+    <div class="splash-greet" id="splashGreeting">Good Night 🌙</div>
+    <div class="splash-time" id="splashClock">09:49:48 <span>PM</span></div>
+    <div class="splash-date" id="splashDate">Sunday, December 13, 2026</div>
+  </div>
+</div>
+
+<!-- 2. DASHBOARD -->
+<div id="homeView" class="view">
+  <div class="container">
+    <div class="dash-header">
+      <div>
+        <div class="suite-label">PERSONAL SUITE</div>
+        <h1 class="dash-title">Choose Your Tool</h1>
+      </div>
+      <div class="header-actions">
+        <button class="round-btn" onclick="toggleFullScreen()" title="Full Screen">⛶</button>
+        <button class="round-btn" onclick="toggleTheme()" id="themeBtn" title="Theme">🌙</button>
+      </div>
+    </div>
+
+    <div class="book-hero" onclick="openBookFullScreen()">
+      <div style="font-size:32px; margin-bottom:8px;">📖</div>
+      <div class="cursive-book-title">500 Pages Book</div>
+      <div class="sub-caption">Full Screen Diary • Pages 1 to 500</div>
+    </div>
+
+    <div class="grid-2x2">
+      <div class="tool-tile" onclick="openView('todoView')">
+        <div class="tile-icon">✓</div>
+        <div class="tile-title">To-Do</div>
+        <div class="sub-caption">Tasks • List</div>
+      </div>
+
+      <div class="tool-tile" onclick="openView('timerView')">
+        <div class="tile-icon">⏱</div>
+        <div class="tile-title">Timer</div>
+        <div class="sub-caption">Stopwatch • Timer</div>
+      </div>
+
+      <div class="tool-tile" onclick="openView('counterView')">
+        <div class="tile-icon">#</div>
+        <div class="tile-title">Number</div>
+        <div class="sub-caption">Tally • Counter</div>
+      </div>
+
+      <div class="tool-tile" onclick="openView('stepsView')">
+        <div class="tile-icon">👣</div>
+        <div class="tile-title">Steps</div>
+        <div class="sub-caption">Auto Pedometer</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. 500 PAGES BOOK -->
+<div id="bookView" class="view">
+  <div class="book-topbar">
+    <button class="round-btn" style="width:auto; padding:0 12px; border-radius:12px; font-size:12px; font-weight:600;" onclick="closeBookFullScreen()">✕ CLOSE</button>
+    <span class="cursive-book-title" style="font-size: 30px; margin:0;">500 Pages Book</span>
+    <button class="round-btn" style="width:auto; padding:0 12px; border-radius:12px; font-size:12px; font-weight:600;" onclick="openJumpModal()">JUMP</button>
+  </div>
+
+  <div class="book-meta-bar">
+    <span>Date: <input type="date" id="bookDate" onchange="saveBookPage()"></span>
+    <span class="day-badge" id="dayBadge">DAY 1 • FRI</span>
+  </div>
+
+  <div class="book-tools-bar">
+    <div class="seg-btns">
+      <button id="modeType" class="active" onclick="setBookMode('type')">Type</button>
+      <button id="modePen" onclick="setBookMode('pen')">Pen</button>
+      <button id="modeErase" onclick="setBookMode('erase')">Erase</button>
+      <button onclick="clearBookPage()">Clear</button>
+    </div>
+
+    <div class="pen-palette">
+      <div class="pen-dot dot-black active" onclick="pickPenColor('#000000', this)" title="Black"></div>
+      <div class="pen-dot dot-blue" onclick="pickPenColor('#0044cc', this)" title="Blue"></div>
+      <div class="pen-dot dot-red" onclick="pickPenColor('#d90429', this)" title="Red"></div>
+      <div class="pen-dot dot-purple" onclick="pickPenColor('#7209b7', this)" title="Purple"></div>
+    </div>
+  </div>
+
+  <div class="book-canvas-area">
+    <textarea id="bookTextArea" placeholder="Write your thoughts on this page..." oninput="saveBookPage()"></textarea>
+    <canvas id="bookDrawCanvas"></canvas>
+  </div>
+
+  <div class="book-bottom-bar">
+    <button onclick="turnPage(-1)">← PREV</button>
+    <span id="pageCounterLabel">2027 • Page <strong>1</strong> / 500</span>
+    <button onclick="turnPage(1)">NEXT →</button>
+  </div>
+</div>
+
+<!-- 4. TO-DO LIST VIEW -->
+<div id="todoView" class="view">
+  <div class="container">
+    <div class="top-nav">
+      <button class="round-btn" onclick="openView('homeView')">←</button>
+      <h2>To-Do List</h2>
+      <button class="round-btn" onclick="openView('todoSettingsView')" title="Settings">⚙️</button>
+    </div>
+
+    <div class="filter-pills">
+      <button class="filter-pill active" onclick="setTodoFilter('All', this)">All</button>
+      <button class="filter-pill" onclick="setTodoFilter('Personal', this)">Personal</button>
+      <button class="filter-pill" onclick="setTodoFilter('Work', this)">Work</button>
+      <button class="filter-pill" onclick="setTodoFilter('Shopping', this)">Shopping</button>
+    </div>
+
+    <div class="white-card">
+      <div class="card-top-row">
+        <h3>Active Tasks • <span id="activeCountLabel">3</span></h3>
+        <span class="sort-tag" id="sortDisplayTag">Alphabetically</span>
+      </div>
+      <div id="activeTasksContainer"></div>
+    </div>
+
+    <div class="white-card">
+      <div class="card-top-row" style="margin-bottom: 6px;">
+        <h3>Finished</h3>
+      </div>
+      <div id="finishedTasksContainer">
+        <div class="todo-sub" style="padding: 6px 0;">No finished tasks yet</div>
+      </div>
+    </div>
+
+    <button class="full-black-btn" onclick="openNewTaskModal()">+ Add New Task</button>
+  </div>
+</div>
+
+<!-- 5. TO-DO SETTINGS VIEW -->
+<div id="todoSettingsView" class="view">
+  <div class="container">
+    <div class="top-nav">
+      <button class="round-btn" onclick="openView('todoView')">←</button>
+      <h2>To-Do Settings</h2>
+      <button class="reset-pill" onclick="resetTodoSettings()">Reset</button>
+    </div>
+
+    <div class="white-card">
+      <div class="settings-group-label">GENERAL PREFERENCES</div>
+
+      <div class="setting-item" onclick="cycleSetting('theme')">
+        <div>
+          <div class="setting-title">Theme</div>
+          <div class="setting-desc">App appearance mode</div>
+        </div>
+        <div class="setting-val"><span id="valTheme">Light</span> ›</div>
+      </div>
+
+      <div class="setting-item" onclick="cycleSetting('timeFormat')">
+        <div>
+          <div class="setting-title">Time format</div>
+          <div class="setting-desc">Clock display style</div>
+        </div>
+        <div class="setting-val"><span id="valTimeFormat">12-hour</span> ›</div>
+      </div>
+
+      <div class="setting-item" onclick="cycleSetting('firstDay')">
+        <div>
+          <div class="setting-title">First day</div>
+          <div class="setting-desc">Calendar start day</div>
+        </div>
+        <div class="setting-val"><span id="valFirstDay">Sunday</span> ›</div>
+      </div>
+
+      <div class="setting-item" onclick="cycleSetting('sortOrder')">
+        <div>
+          <div class="setting-title">Sort order</div>
+          <div class="setting-desc">Task list arrangement</div>
+        </div>
+        <div class="setting-val"><span id="valSortOrder">Alphabetically</span> ›</div>
+      </div>
+
+      <div class="setting-item">
+        <div>
+          <div class="setting-title">Scroll to repeated task</div>
+          <div class="setting-desc">Auto-focus recurring items</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="chkRepeatScroll" checked onchange="saveSettingsState()">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="white-card">
+      <div class="settings-group-label">NOTIFICATIONS & ALERTS</div>
+
+      <div class="setting-item" onclick="cycleSetting('sound')">
+        <div>
+          <div class="setting-title">Sound</div>
+          <div class="setting-desc">Alert tone on completion</div>
+        </div>
+        <div class="setting-val"><span id="valSound">Pulse</span> ›</div>
+      </div>
+
+      <div class="setting-item">
+        <div>
+          <div class="setting-title">Voice</div>
+          <div class="setting-desc">Speak task confirmation aloud</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="chkVoice" onchange="saveSettingsState()">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-item">
+        <div>
+          <div class="setting-title">Vibration</div>
+          <div class="setting-desc">Haptic feedback on tap</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="chkVibration" checked onchange="saveSettingsState()">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-item">
+        <div>
+          <div class="setting-title">Day summary</div>
+          <div class="setting-desc" id="descSummaryTime">Daily briefing at 8:00 AM</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="chkDaySummary" checked onchange="saveSettingsState()">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-item" onclick="changeSummaryTime()">
+        <div>
+          <div class="setting-title">Summary time</div>
+          <div class="setting-desc">Schedule daily reminder</div>
+        </div>
+        <div class="setting-val"><span id="valSummaryTime">8:00 AM</span> ›</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="settings-footer-bar">
+    <button onclick="openView('todoView')">PREVIOUS</button>
+    <button onclick="openView('homeView')">MAIN PAGE</button>
+    <button onclick="openView('timerView')">NEXT</button>
+    <button onclick="openView('todoView')">✕ CLOSE</button>
+  </div>
+</div>
+
+<!-- NEW TASK MODAL -->
+<div id="newTaskModal" class="modal-overlay">
+  <div class="modal-card">
+    <h3>New Task</h3>
+    <input type="text" id="newTaskTitle" class="modal-field" placeholder="Task title (e.g., Buy Fresh Groceries)" />
+    <input type="time" id="newTaskTime" class="modal-field" value="18:15" />
+    <div class="cat-pills">
+      <div class="cat-pill-opt selected" onclick="selectModalCat('Personal', this)">Personal</div>
+      <div class="cat-pill-opt" onclick="selectModalCat('Work', this)">Work</div>
+      <div class="cat-pill-opt" onclick="selectModalCat('Shopping', this)">Shopping</div>
+    </div>
+    <div class="modal-btns">
+      <button class="pill-btn" onclick="closeNewTaskModal()">Cancel</button>
+      <button class="pill-btn dark" onclick="createNewTask()">Add Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE JUMP MODAL -->
+<div id="jumpModal" class="modal-overlay">
+  <div class="modal-card">
+    <h3>Jump to Page (1 – 500)</h3>
+    <input type="number" id="jumpInput" class="modal-field" min="1" max="500" />
+    <div class="modal-btns">
+      <button class="pill-btn" onclick="closeJumpModal()">Cancel</button>
+      <button class="pill-btn dark" onclick="confirmJump()">Open</button>
+    </div>
+  </div>
+</div>
+
+<!-- 6. TIMER VIEW -->
+<div id="timerView" class="view">
+  <div class="container">
+    <div class="top-nav">
+      <button class="round-btn" onclick="openView('homeView')">←</button>
+      <h2>Stopwatch & Timer</h2>
+      <button class="round-btn" onclick="toggleTheme()">🌙</button>
+    </div>
+
+    <div class="white-card">
+      <div class="suite-label" style="text-align:center;">STOPWATCH</div>
+      <div class="big-num" id="swDisplay">00:00.00</div>
+      <div class="btn-row">
+        <button class="pill-btn dark" id="swBtn" onclick="toggleSw()">▶ Start</button>
+        <button class="pill-btn" onclick="addLap()">Lap</button>
+        <button class="pill-btn" onclick="resetSw()">↺ Reset</button>
+      </div>
+      <div id="lapList" class="sub-caption" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="white-card">
+      <div class="suite-label" style="text-align:center;">FOCUS TIMER</div>
+      <div class="big-num" id="cdDisplay">25:00</div>
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button class="pill-btn" onclick="setCd(5)">05m</button>
+        <button class="pill-btn" onclick="setCd(15)">15m</button>
+        <button class="pill-btn" onclick="setCd(25)">25m</button>
+        <button class="pill-btn" onclick="setCd(45)">45m</button>
+      </div>
+      <div class="btn-row">
+        <button class="pill-btn dark" id="cdBtn" onclick="toggleCd()">▶ Start</button>
+        <button class="pill-btn" onclick="resetCd()">↺ Reset</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 7. COUNTER VIEW -->
+<div id="counterView" class="view">
+  <div class="container">
+    <div class="top-nav">
+      <button class="round-btn" onclick="openView('homeView')">←</button>
+      <h2>Number Counter</h2>
+      <button class="reset-pill" onclick="resetCounter()">Reset</button>
+    </div>
+
+    <div class="white-card" style="text-align:center;">
+      <div class="big-num" id="cntDisplay" style="font-size:64px;">0</div>
+      <div class="btn-row">
+        <button class="pill-btn dark" onclick="modCounter(1)">+ Plus</button>
+        <button class="pill-btn" onclick="modCounter(-1)">− Minus</button>
+        <button class="pill-btn" onclick="saveCounter()">Save Lap</button>
+      </div>
+      <div id="cntSavedList" class="sub-caption" style="margin-top:14px; text-align:left;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 8. STEPS VIEW -->
+<div id="stepsView" class="view">
+  <div class="container">
+    <div class="top-nav">
+      <button class="round-btn" onclick="openView('homeView')">←</button>
+      <h2>Step Pedometer</h2>
+      <button class="reset-pill" onclick="resetSteps()">Reset</button>
+    </div>
+
+    <div class="white-card" style="text-align:center;">
+      <div class="btn-row" style="margin-bottom:12px;">
+        <button class="pill-btn" onclick="setStepTarget(7000)">7,000</button>
+        <button class="pill-btn" onclick="setStepTarget(10000)">10,000</button>
+        <button class="pill-btn" onclick="setStepTarget(50000)">50,000</button>
+      </div>
+      <p class="sub-caption">Start Sensor nokki phone tho nadavandi — footsteps auto count avuthayi.</p>
+      <div class="big-num" id="stepsDisplay" style="font-size:32px;">0 / 7,000</div>
+      <div class="btn-row">
+        <button class="pill-btn dark" id="sensorBtn" onclick="toggleSensor()">👟 Start Walking Sensor</button>
+        <button class="pill-btn" onclick="addStep()">+1 Step</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let settings = JSON.parse(localStorage.getItem('pda_todo_settings') || 'null') || {
+    theme: 'Light',
+    timeFormat: '12-hour',
+    firstDay: 'Sunday',
+    sortOrder: 'Alphabetically',
+    repeatScroll: true,
+    sound: 'Pulse',
+    voice: false,
+    vibration: true,
+    daySummary: true,
+    summaryTime: '08:00'
+  };
+
+  function formatDisplayTime(hhmm) {
+    if (!hhmm) return '';
+    const [hStr, mStr] = hhmm.split(':');
+    let h = parseInt(hStr, 10);
+    if (settings.timeFormat === '24-hour') return `${String(h).padStart(2, '0')}:${mStr}`;
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${h}:${mStr} ${ampm}`;
+  }
+
+  function applySettingsUI() {
+    document.body.classList.toggle('dark', settings.theme === 'Dark');
+    document.getElementById('valTheme').textContent = settings.theme;
+    document.getElementById('valTimeFormat').textContent = settings.timeFormat;
+    document.getElementById('valFirstDay').textContent = settings.firstDay;
+    document.getElementById('valSortOrder').textContent = settings.sortOrder;
+    document.getElementById('sortDisplayTag').textContent = settings.sortOrder;
+    document.getElementById('chkRepeatScroll').checked = settings.repeatScroll;
+    document.getElementById('valSound').textContent = settings.sound;
+    document.getElementById('chkVoice').checked = settings.voice;
+    document.getElementById('chkVibration').checked = settings.vibration;
+    document.getElementById('chkDaySummary').checked = settings.daySummary;
+
+    const formattedSum = formatDisplayTime(settings.summaryTime);
+    document.getElementById('valSummaryTime').textContent = formattedSum;
+    document.getElementById('descSummaryTime').textContent = `Daily briefing at ${formattedSum}`;
+
+    renderTodos();
+  }
+
+  function saveSettingsState() {
+    settings.repeatScroll = document.getElementById('chkRepeatScroll').checked;
+    settings.voice = document.getElementById('chkVoice').checked;
+    settings.vibration = document.getElementById('chkVibration').checked;
+    settings.daySummary = document.getElementById('chkDaySummary').checked;
+    localStorage.setItem('pda_todo_settings', JSON.stringify(settings));
+    triggerHaptic();
+  }
+
+  function cycleSetting(key) {
+    triggerHaptic();
+    const options = {
+      theme: ['Light', 'Dark'],
+      timeFormat: ['12-hour', '24-hour'],
+      firstDay: ['Sunday', 'Monday'],
+      sortOrder: ['Alphabetically', 'Newest First', 'By Time'],
+      sound: ['Pulse', 'Soft Chime', 'None']
+    };
+    const arr = options[key];
+    const nextIdx = (arr.indexOf(settings[key]) + 1) % arr.length;
+    settings[key] = arr[nextIdx];
+    localStorage.setItem('pda_todo_settings', JSON.stringify(settings));
+    applySettingsUI();
+  }
+
+  function changeSummaryTime() {
+    const val = prompt('Enter daily summary time (HH:MM in 24h format, e.g., 08:00):', settings.summaryTime);
+    if (val && /^([01]\d|2[0-3]):([0-5]\d)$/.test(val)) {
+      settings.summaryTime = val;
+      localStorage.setItem('pda_todo_settings', JSON.stringify(settings));
+      applySettingsUI();
+    }
+  }
+
+  function resetTodoSettings() {
+    if (confirm('Reset all To-Do settings to default?')) {
+      settings = {
+        theme: 'Light', timeFormat: '12-hour', firstDay: 'Sunday',
+        sortOrder: 'Alphabetically', repeatScroll: true, sound: 'Pulse',
+        voice: false, vibration: true, daySummary: true, summaryTime: '08:00'
+      };
+      localStorage.setItem('pda_todo_settings', JSON.stringify(settings));
+      applySettingsUI();
+    }
+  }
+
+  function triggerHaptic() {
+    if (settings.vibration && navigator.vibrate) navigator.vibrate(30);
+  }
+
+  function playCompletionFeedback(taskName) {
+    triggerHaptic();
+    if (settings.sound !== 'None') {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = settings.sound === 'Pulse' ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(settings.sound === 'Pulse' ? 660 : 523.25, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch (e) {}
+    }
+    if (settings.voice && 'speechSynthesis' in window) {
+      const utter = new SpeechSynthesisUtterance(`Completed ${taskName}`);
+      window.speechSynthesis.speak(utter);
+    }
+  }
+
+  function updateClock() {
+    const now = new Date();
+    let h = now.getHours();
+    const m = String(now.getMinutes()).padStart(2, '0');
+    const s = String(now.getSeconds()).padStart(2, '0');
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    let greet = 'Good Morning ☀️';
+    if (h >= 12 && h < 17) greet = 'Good Afternoon 🌤️';
+    else if (h >= 17 && h < 21) greet = 'Good Evening 🌇';
+    else if (h >= 21 || h < 5) greet = 'Good Night 🌙';
+
+    const h12 = String(h % 12 || 12).padStart(2, '0');
+    document.getElementById('splashGreeting').textContent = greet;
+    document.getElementById('splashClock').innerHTML = `${h12}:${m}:${s} <span>${ampm}</span>`;
+    document.getElementById('splashDate').textContent = now.toLocaleDateString('en-US', {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+    });
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  function openView(id) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if (id === 'bookView') resizeBookCanvas();
+  }
+
+  function toggleTheme() {
+    settings.theme = settings.theme === 'Light' ? 'Dark' : 'Light';
+    localStorage.setItem('pda_todo_settings', JSON.stringify(settings));
+    applySettingsUI();
+  }
+
+  function toggleFullScreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+    else document.exitFullscreen().catch(() => {});
+  }
+
+  let todos = JSON.parse(localStorage.getItem('pda_todos_v3') || 'null') || [
+    { id: 1, title: 'Buy Fresh Groceries', category: 'Shopping', time: '18:15', done: false },
+    { id: 2, title: 'Morning Workout', category: 'Personal', time: '07:30', done: false },
+    { id: 3, title: 'Review Project Plan', category: 'Work', time: '10:00', done: false }
+  ];
+  let currentFilter = 'All';
+  let modalCategory = 'Personal';
+
+  function setTodoFilter(cat, btn) {
+    currentFilter = cat;
+    document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderTodos();
+  }
+
+  function renderTodos() {
+    const activeBox = document.getElementById('activeTasksContainer');
+    const finishedBox = document.getElementById('finishedTasksContainer');
+    activeBox.innerHTML = '';
+    finishedBox.innerHTML = '';
+
+    let filtered = todos.filter(t => currentFilter === 'All' || t.category === currentFilter);
+
+    if (settings.sortOrder === 'Alphabetically') {
+      filtered.sort((a, b) => a.title.localeCompare(b.title));
+    } else if (settings.sortOrder === 'By Time') {
+      filtered.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+    } else {
+      filtered.sort((a, b) => b.id - a.id);
+    }
+
+    const active = filtered.filter(t => !t.done);
+    const finished = filtered.filter(t => t.done);
+
+    document.getElementById('activeCountLabel').textContent = active.length;
+
+    if (active.length === 0) {
+      activeBox.innerHTML = '<div class="todo-sub" style="padding:8px 0;">No active tasks</div>';
+    } else {
+      active.forEach(t => activeBox.appendChild(buildTodoRow(t)));
+    }
+
+    if (finished.length === 0) {
+      finishedBox.innerHTML = '<div class="todo-sub" style="padding:6px 0;">No finished tasks yet</div>';
+    } else {
+      finished.forEach(t => finishedBox.appendChild(buildTodoRow(t)));
+    }
+
+    localStorage.setItem('pda_todos_v3', JSON.stringify(todos));
+  }
+
+  function buildTodoRow(t) {
+    const row = document.createElement('div');
+    row.className = 'todo-row' + (t.done ? ' done' : '');
+    const timeStr = t.time ? ` • ${formatDisplayTime(t.time)}` : '';
+    row.innerHTML = `
+      <div class="todo-row-left" onclick="toggleTodo(${t.id})">
+        <div class="square-check">✓</div>
+        <div>
+          <div class="todo-name">${t.title}</div>
+          <div class="todo-sub">${t.category}${timeStr}</div>
+        </div>
+      </div>
+      <button class="del-box-btn" onclick="deleteTodo(${t.id})">✕</button>
+    `;
+    return row;
+  }
+
+  function toggleTodo(id) {
+    const item = todos.find(x => x.id === id);
+    if (!item) return;
+    item.done = !item.done;
+    if (item.done) playCompletionFeedback(item.title);
+    renderTodos();
+  }
+
+  function deleteTodo(id) {
+    triggerHaptic();
+    todos = todos.filter(x => x.id !== id);
+    renderTodos();
+  }
+
+  function openNewTaskModal() {
+    document.getElementById('newTaskTitle').value = '';
+    document.getElementById('newTaskModal').classList.add('open');
+    setTimeout(() => document.getElementById('newTaskTitle').focus(), 80);
+  }
+  function closeNewTaskModal() { document.getElementById('newTaskModal').classList.remove('open'); }
+  function selectModalCat(cat, el) {
+    modalCategory = cat;
+    document.querySelectorAll('.cat-pill-opt').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+  function createNewTask() {
+    const title = document.getElementById('newTaskTitle').value.trim();
+    const time = document.getElementById('newTaskTime').value;
+    if (!title) return;
+    todos.unshift({ id: Date.now(), title, category: modalCategory, time, done: false });
+    closeNewTaskModal();
+    renderTodos();
+  }
+
+  let pageNum = 1, penColor = '#000000', bookMode = 'type', drawing = false;
+  const bookTextArea = document.getElementById('bookTextArea');
+  const bookCanvas = document.getElementById('bookDrawCanvas');
+  const bookCtx = bookCanvas.getContext('2d');
+
+  function openBookFullScreen() {
+    openView('bookView');
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+    setTimeout(resizeBookCanvas, 60);
+  }
+  function closeBookFullScreen() {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    openView('homeView');
+  }
+  function resizeBookCanvas() {
+    const box = bookCanvas.parentElement.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    const saved = bookCanvas.toDataURL();
+    bookCanvas.width = box.width;
+    bookCanvas.height = box.height;
+    const img = new Image();
+    img.onload = () => bookCtx.drawImage(img, 0, 0);
+    img.src = saved;
+  }
+  function pickPenColor(hex, el) {
+    penColor = hex;
+    document.querySelectorAll('.pen-dot').forEach(d => d.classList.remove('active'));
+    el.classList.add('active');
+    bookTextArea.style.color = hex;
+    saveBookPage();
+    if (bookMode === 'erase') setBookMode('pen');
+  }
+  function setBookMode(mode) {
+    bookMode = mode;
+    document.querySelectorAll('.seg-btns button').forEach(b => b.classList.remove('active'));
+    if (mode === 'type') {
+      document.getElementById('modeType').classList.add('active');
+      bookCanvas.style.display = 'none';
+    } else {
+      document.getElementById(mode === 'pen' ? 'modePen' : 'modeErase').classList.add('active');
+      bookCanvas.style.display = 'block';
+      resizeBookCanvas();
+    }
+  }
+  function getPos(e) {
+    const r = bookCanvas.getBoundingClientRect();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: cx - r.left, y: cy - r.top };
+  }
+  bookCanvas.addEventListener('mousedown', e => {
+    if (bookMode === 'type') return;
+    drawing = true; const p = getPos(e); bookCtx.beginPath(); bookCtx.moveTo(p.x, p.y);
+  });
+  bookCanvas.addEventListener('mousemove', e => {
+    if (!drawing) return;
+    const p = getPos(e); bookCtx.lineCap = 'round';
+    if (bookMode === 'erase') { bookCtx.globalCompositeOperation = 'destination-out'; bookCtx.lineWidth = 20; }
+    else { bookCtx.globalCompositeOperation = 'source-over'; bookCtx.strokeStyle = penColor; bookCtx.lineWidth = 2.5; }
+    bookCtx.lineTo(p.x, p.y); bookCtx.stroke();
+  });
+  window.addEventListener('mouseup', () => { if (drawing) { drawing = false; saveBookPage(); } });
+  bookCanvas.addEventListener('touchstart', e => {
+    if (bookMode === 'type') return;
+    e.preventDefault(); drawing = true; const p = getPos(e); bookCtx.beginPath(); bookCtx.moveTo(p.x, p.y);
+  }, { passive: false });
+  bookCanvas.addEventListener('touchmove', e => {
+    if (!drawing) return;
+    e.preventDefault(); const p = getPos(e); bookCtx.lineCap = 'round';
+    if (bookMode === 'erase') { bookCtx.globalCompositeOperation = 'destination-out'; bookCtx.lineWidth = 20; }
+    else { bookCtx.globalCompositeOperation = 'source-over'; bookCtx.strokeStyle = penColor; bookCtx.lineWidth = 2.5; }
+    bookCtx.lineTo(p.x, p.y); bookCtx.stroke();
+  }, { passive: false });
+  bookCanvas.addEventListener('touchend', () => { if (drawing) { drawing = false; saveBookPage(); } });
+
+  function saveBookPage() {
+    localStorage.setItem('pda_book_p_' + pageNum, JSON.stringify({
+      text: bookTextArea.value, color: penColor, date: document.getElementById('bookDate').value, drawing: bookCanvas.toDataURL()
+    }));
+  }
+  function loadBookPage(num) {
+    pageNum = num;
+    const days = ['FRI', 'SAT', 'SUN', 'MON', 'TUE', 'WED', 'THU'];
+    document.getElementById('dayBadge').textContent = `DAY ${num} • ${days[(num - 1) % 7]}`;
+    document.getElementById('pageCounterLabel').innerHTML = `2027 • Page <strong>${num}</strong> / 500`;
+    bookCtx.clearRect(0, 0, bookCanvas.width, bookCanvas.height);
+    const saved = JSON.parse(localStorage.getItem('pda_book_p_' + num) || 'null');
+    if (saved) {
+      bookTextArea.value = saved.text || '';
+      document.getElementById('bookDate').value = saved.date || '';
+      if (saved.color) bookTextArea.style.color = saved.color;
+      if (saved.drawing) { const img = new Image(); img.onload = () => bookCtx.drawImage(img, 0, 0); img.src = saved.drawing; }
+    } else { bookTextArea.value = ''; document.getElementById('bookDate').value = ''; }
+  }
+  function turnPage(d) { loadBookPage(Math.min(500, Math.max(1, pageNum + d))); }
+  function clearBookPage() { if (confirm('Clear page?')) { bookTextArea.value = ''; bookCtx.clearRect(0, 0, bookCanvas.width, bookCanvas.height); saveBookPage(); } }
+  function openJumpModal() { document.getElementById('jumpInput').value = pageNum; document.getElementById('jumpModal').classList.add('open'); }
+  function closeJumpModal() { document.getElementById('jumpModal').classList.remove('open'); }
+  function confirmJump() { const v = parseInt(document.getElementById('jumpInput').value); if (v >= 1 && v <= 500) { loadBookPage(v); closeJumpModal(); } }
+  loadBookPage(1);
+
+  let swInt = null, swTime = 0, laps = [];
+  function toggleSw() {
+    const btn = document.getElementById('swBtn');
+    if (swInt) { clearInterval(swInt); swInt = null; btn.textContent = '▶ Start'; }
+    else {
+      const s = Date.now() - swTime;
+      swInt = setInterval(() => {
+        swTime = Date.now() - s;
+        const m = String(Math.floor(swTime / 60000)).padStart(2, '0');
+        const sec = String(Math.floor((swTime % 60000) / 1000)).padStart(2, '0');
+        const ms = String(Math.floor((swTime % 1000) / 10)).padStart(2, '0');
+        document.getElementById('swDisplay').textContent = `${m}:${sec}.${ms}`;
+      }, 30);
+      btn.textContent = '⏸ Pause';
+    }
+  }
+  function addLap() { if (swTime) { laps.unshift(document.getElementById('swDisplay').textContent); document.getElementById('lapList').innerHTML = laps.map((l, i) => `Lap ${laps.length - i}: ${l}`).join('<br>'); } }
+  function resetSw() { clearInterval(swInt); swInt = null; swTime = 0; laps = []; document.getElementById('swDisplay').textContent = '00:00.00'; document.getElementById('swBtn').textContent = '▶ Start'; document.getElementById('lapList').innerHTML = ''; }
+
+  let cdSec = 1500, cdDef = 1500, cdInt = null;
+  function updCd() { document.getElementById('cdDisplay').textContent = `${String(Math.floor(cdSec / 60)).padStart(2, '0')}:${String(cdSec % 60).padStart(2, '0')}`; }
+  function setCd(m) { clearInterval(cdInt); cdInt = null; document.getElementById('cdBtn').textContent = '▶ Start'; cdDef = m * 60; cdSec = cdDef; updCd(); }
+  function toggleCd() {
+    const btn = document.getElementById('cdBtn');
+    if (cdInt) { clearInterval(cdInt); cdInt = null; btn.textContent = '▶ Start'; }
+    else { cdInt = setInterval(() => { if (cdSec > 0) { cdSec--; updCd(); } else { clearInterval(cdInt); alert('Done!'); } }, 1000); btn.textContent = '⏸ Pause'; }
+  }
+  function resetCd() { setCd(cdDef / 60); }
+
+  let cnt = 0, savedCnts = [];
+  function modCounter(d) { cnt += d; document.getElementById('cntDisplay').textContent = cnt; }
+  function saveCounter() { savedCnts.unshift(`${cnt} (${new Date().toLocaleTimeString()})`); document.getElementById('cntSavedList').innerHTML = savedCnts.map(x => `• ${x}`).join('<br>'); }
+  function resetCounter() { cnt = 0; savedCnts = []; document.getElementById('cntDisplay').textContent = '0'; document.getElementById('cntSavedList').innerHTML = ''; }
+
+  let steps = 0, goal = 7000, sensOn = false, lastA = 0;
+  function updSteps() { document.getElementById('stepsDisplay').textContent = `${steps.toLocaleString()} / ${goal.toLocaleString()}`; }
+  function setStepTarget(g) { goal = g; updSteps(); }
+  function addStep() { steps++; updSteps(); }
+  function resetSteps() { steps = 0; updSteps(); }
+  function onMotion(e) {
+    const a = e.accelerationIncludingGravity; if (!a) return;
+    const m = Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
+    if (Math.abs(m - lastA) > 3.2) { steps++; updSteps(); }
+    lastA = m;
+  }
+  function toggleSensor() {
+    const btn = document.getElementById('sensorBtn');
+    if (!sensOn) { window.addEventListener('devicemotion', onMotion); sensOn = true; btn.textContent = '⏸ Stop Sensor'; }
+    else { window.removeEventListener('devicemotion', onMotion); sensOn = false; btn.textContent = '👟 Start Walking Sensor'; }
+  }
+
+  applySettingsUI();
+</script>
 </body>
 </html>

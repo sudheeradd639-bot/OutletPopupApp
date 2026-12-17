@@ -1,6 +1,7 @@
 package com.example.outletpopupapp
 
 import android.app.Service
+import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
@@ -13,7 +14,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.webkit.WebView
+import android.webkit.WebChromeClient
 import android.webkit.WebViewClient
+import android.webkit.JsResult
 import android.widget.LinearLayout
 import android.widget.TextView
 import kotlin.math.min
@@ -117,7 +120,30 @@ class PopupService : Service() {
 
         val page = WebView(this).apply {
             setBackgroundColor(Color.WHITE)
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
             webViewClient = WebViewClient()
+            webChromeClient = object : WebChromeClient() {
+                override fun onJsAlert(
+                    view: WebView?,
+                    url: String?,
+                    message: String?,
+                    result: JsResult?
+                ): Boolean {
+                    showJavascriptDialog(message.orEmpty(), result, confirmable = false)
+                    return true
+                }
+
+                override fun onJsConfirm(
+                    view: WebView?,
+                    url: String?,
+                    message: String?,
+                    result: JsResult?
+                ): Boolean {
+                    showJavascriptDialog(message.orEmpty(), result, confirmable = true)
+                    return true
+                }
+            }
             loadUrl("file:///android_asset/index.html")
         }
         webView = page
@@ -212,6 +238,27 @@ class PopupService : Service() {
             destroy()
         }
         webView = null
+    }
+
+    private fun showJavascriptDialog(message: String, result: JsResult?, confirmable: Boolean) {
+        val builder = AlertDialog.Builder(this)
+            .setMessage(message)
+            .setPositiveButton(android.R.string.ok) { _, _ -> result?.confirm() }
+        if (confirmable) {
+            builder.setNegativeButton(android.R.string.cancel) { _, _ -> result?.cancel() }
+        }
+
+        val dialog = builder.create()
+        dialog.setOnCancelListener { result?.cancel() }
+        dialog.window?.setType(
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+            } else {
+                @Suppress("DEPRECATION")
+                WindowManager.LayoutParams.TYPE_PHONE
+            }
+        )
+        dialog.show()
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
