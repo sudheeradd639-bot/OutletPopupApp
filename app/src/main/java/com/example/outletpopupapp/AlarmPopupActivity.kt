@@ -19,6 +19,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import java.io.IOException
 
 class AlarmPopupActivity : Activity() {
     private var alarmId = 0L
@@ -36,6 +37,7 @@ class AlarmPopupActivity : Activity() {
     }
 
     private fun configureLockScreenWindow() {
+        setFinishOnTouchOutside(false)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
@@ -91,38 +93,6 @@ class AlarmPopupActivity : Activity() {
     }
 
     private fun startAlarmEffects() {
-        val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
-        if (uri != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            ringtone = RingtoneManager.getRingtone(this, uri)?.apply {
-                setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build()
-                )
-                isLooping = true
-                play()
-            }
-        }
-        if (uri != null && ringtone == null) {
-            legacyPlayer = MediaPlayer().apply {
-                setDataSource(this@AlarmPopupActivity, uri)
-                setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build()
-                )
-                isLooping = true
-                prepare()
-                start()
-            }
-        }
-        if (uri == null) {
-            Toast.makeText(this, "No alarm ringtone is configured.", Toast.LENGTH_LONG).show()
-        }
-
         vibrator = getSystemService(VIBRATOR_SERVICE) as Vibrator
         val pattern = longArrayOf(0, 900, 450, 900)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -130,6 +100,54 @@ class AlarmPopupActivity : Activity() {
         } else {
             @Suppress("DEPRECATION")
             vibrator?.vibrate(pattern, 0)
+        }
+
+        val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
+        if (uri != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            try {
+                ringtone = RingtoneManager.getRingtone(this, uri)?.apply {
+                    setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_ALARM)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build()
+                    )
+                    setVolume(1f)
+                    isLooping = true
+                    play()
+                }
+            } catch (exception: RuntimeException) {
+                ringtone?.stop()
+                ringtone = null
+            }
+        }
+        if (uri != null && ringtone == null) {
+            val player = MediaPlayer()
+            try {
+                player.setWakeMode(this, android.os.PowerManager.PARTIAL_WAKE_LOCK)
+                player.setDataSource(this, uri)
+                player.setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build()
+                )
+                player.setVolume(1f, 1f)
+                player.isLooping = true
+                player.prepare()
+                player.start()
+                legacyPlayer = player
+            } catch (exception: IOException) {
+                player.release()
+                Toast.makeText(this, "Unable to play the alarm sound.", Toast.LENGTH_LONG).show()
+            } catch (exception: RuntimeException) {
+                player.release()
+                Toast.makeText(this, "Unable to play the alarm sound.", Toast.LENGTH_LONG).show()
+            }
+        }
+        if (uri == null) {
+            Toast.makeText(this, "No alarm ringtone is configured.", Toast.LENGTH_LONG).show()
         }
     }
 

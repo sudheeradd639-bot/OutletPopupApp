@@ -224,7 +224,7 @@ class MainActivity : ComponentActivity() {
                     if (filePathCallback == null) return false
                     this@MainActivity.filePathCallback?.onReceiveValue(null)
                     this@MainActivity.filePathCallback = filePathCallback
-                    val contentIntent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                    val contentIntent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                         type = "audio/*"
                         putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
                         addCategory(Intent.CATEGORY_OPENABLE)
