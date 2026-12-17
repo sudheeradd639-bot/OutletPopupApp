@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Personal Digital Assistant</title>
-  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Caveat:wght@400;600;700&family=Gurajada&family=Inter:wght@400;500;600;700&family=Lora:wght@400;600;700&family=Mandali&family=Mallanna&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Serif+Telugu:wght@400;600;700&family=Playfair+Display:wght@400;600;700&family=Poppins:wght@400;500;600;700&family=Roboto+Mono:wght@400;600&family=Sree+Krushnadevaraya&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Caveat:wght@400;600;700&family=Dancing+Script:wght@400;600;700&family=Great+Vibes&family=Gurajada&family=Inter:wght@400;500;600;700&family=Lakki+Reddy&family=Lora:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Serif+Telugu:wght@400;600;700&family=Pacifico&family=Poppins:wght@400;500;600;700&family=Sree+Krushnadevaraya&family=Timmana&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #f4f5f7;
@@ -16,6 +16,11 @@
       --primary: #111827;
       --primary-text: #ffffff;
       --teal: #10b981;
+    }
+    function addCdMinute() {
+      cdSec += 60;
+      cdDef = Math.max(cdDef, cdSec);
+      updCd();
     }
 
     body.dark {
@@ -1111,6 +1116,19 @@
       font-size: 16px;
       font-weight: 700;
     }
+
+    .step-progress { height: 12px; margin: 14px 0; overflow: hidden; border-radius: 99px; background: var(--border); }
+    .step-progress > div { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #10b981, #38bdf8); transition: width .2s ease; }
+    .step-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+    .step-metric { padding: 10px 6px; border-radius: 12px; background: var(--bg); }
+    .step-metric strong { display: block; font-size: 15px; }
+    .step-metric span { color: var(--muted); font-size: 11px; }
+    .language-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .language-row select { min-width: 0; flex: 1; padding: 11px 8px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--text); }
+    .language-row button { flex: 0 0 auto; padding: 9px 11px; border: 1px solid var(--border); border-radius: 11px; background: var(--card); color: var(--text); }
+    .translator-area { width: 100%; min-height: 110px; padding: 13px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); color: var(--text); resize: vertical; font-size: 16px; }
+    .translator-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+    .translator-status { min-height: 20px; color: var(--muted); font-size: 12px; }
   </style>
 </head>
 <body>
@@ -1175,6 +1193,12 @@
         <div class="tile-title">Music Player</div>
         <div class="sub-caption">Playlist • Equalizer</div>
       </div>
+
+      <div class="tool-tile" onclick="openView('translatorView')">
+        <div class="tile-icon">🌐</div>
+        <div class="tile-title">Translator</div>
+        <div class="sub-caption">Offline • Voice • Speech</div>
+      </div>
     </div>
   </div>
 </div>
@@ -1216,12 +1240,12 @@
     </select>
     <label for="bookFont">Font</label>
     <select id="bookFont" onchange="setBookFont(this.value)">
-      <option value="system">System Sans</option>
       <option value="Poppins">Poppins</option>
       <option value="Lora">Lora</option>
-      <option value="Playfair Display">Playfair Display</option>
       <option value="Caveat">Caveat</option>
-      <option value="Roboto Mono">Roboto Mono</option>
+      <option value="Dancing Script">Dancing Script</option>
+      <option value="Pacifico">Pacifico</option>
+      <option value="Great Vibes">Great Vibes</option>
     </select>
   </div>
 
@@ -1456,6 +1480,7 @@
       <div class="suite-label" style="text-align:center;">FOCUS TIMER</div>
       <div class="big-num" id="cdDisplay">25:00</div>
       <div class="btn-row" style="margin-bottom:10px;">
+        <button class="pill-btn" onclick="addCdMinute()">+1m</button>
         <button class="pill-btn" onclick="setCd(5)">05m</button>
         <button class="pill-btn" onclick="setCd(15)">15m</button>
         <button class="pill-btn" onclick="setCd(25)">25m</button>
@@ -1507,6 +1532,12 @@
       </div>
       <p class="sub-caption">Start Sensor nokki phone tho nadavandi — footsteps auto count avuthayi.</p>
       <div class="big-num" id="stepsDisplay" style="font-size:32px;">0 / 7,000</div>
+      <div class="step-progress" role="progressbar" aria-label="Daily step goal progress"><div id="stepsProgress"></div></div>
+      <div class="step-metrics">
+        <div class="step-metric"><strong id="stepDistance">0.00 km</strong><span>Distance</span></div>
+        <div class="step-metric"><strong id="stepCalories">0 kcal</strong><span>Calories</span></div>
+        <div class="step-metric"><strong id="stepMinutes">0 min</strong><span>Active time</span></div>
+      </div>
       <div class="btn-row">
         <button class="pill-btn dark" id="sensorBtn" onclick="toggleSensor()">👟 Start Walking Sensor</button>
       </div>
@@ -1589,6 +1620,46 @@
 </div>
 
 <audio id="musicAudio" preload="metadata"></audio>
+
+<!-- OFFLINE TRANSLATOR -->
+<div id="translatorView" class="view">
+  <div class="container">
+    <div class="top-nav">
+      <button class="round-btn" onclick="openView('screen-home')" aria-label="Back to tools">←</button>
+      <h2>🌐 Offline Translator</h2>
+      <button class="round-btn" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+    </div>
+    <div class="white-card">
+      <div class="language-row">
+        <label for="sourceLanguage" style="flex:1;min-width:0">Source Language
+          <select id="sourceLanguage" aria-label="Source language"></select>
+        </label>
+        <button onclick="speakTranslatorText('source')" aria-label="Speak source text">🔊</button>
+      </div>
+      <textarea id="translatorSource" class="translator-area" placeholder="Enter text or use the microphone" aria-label="Text to translate"></textarea>
+      <div class="translator-actions">
+        <button class="pill-btn" onclick="startTranslatorVoice()">🎤 Speak (Mic)</button>
+        <button class="pill-btn" onclick="swapTranslatorLanguages()" aria-label="Swap languages">⇄ Swap</button>
+        <button class="pill-btn dark" onclick="translateOffline()">Translate offline</button>
+      </div>
+      <div class="language-row">
+        <label for="targetLanguage" style="flex:1;min-width:0">Target Language
+          <select id="targetLanguage" aria-label="Target language"></select>
+        </label>
+        <button onclick="speakTranslatorText('target')" aria-label="Speak translated text">🔊</button>
+      </div>
+      <textarea id="translatorTarget" class="translator-area" placeholder="Translation appears here" aria-label="Translated text"></textarea>
+      <div class="translator-actions">
+        <button class="pill-btn" onclick="saveOfflinePhrase()">＋ Save this phrase offline</button>
+      </div>
+      <p class="translator-status" id="translatorStatus" role="status">Built-in phrase dictionary works offline. Save your own translations for additional phrases.</p>
+    </div>
+    <div class="white-card">
+      <h3 style="margin-bottom:8px">Saved offline phrases</h3>
+      <div id="savedPhraseList" class="sub-caption">No custom phrases saved yet.</div>
+    </div>
+  </div>
+</div>
 
 <script>
   let settings = JSON.parse(localStorage.getItem('pda_todo_settings') || 'null') || {
@@ -2015,18 +2086,18 @@
   }
 
   const englishBookFonts = [
-    { name: 'System Sans', value: 'system', family: 'system-ui, sans-serif' },
     { name: 'Poppins', value: 'Poppins', family: '"Poppins", sans-serif' },
     { name: 'Lora', value: 'Lora', family: '"Lora", serif' },
-    { name: 'Playfair Display', value: 'Playfair Display', family: '"Playfair Display", serif' },
     { name: 'Caveat', value: 'Caveat', family: '"Caveat", cursive' },
-    { name: 'Roboto Mono', value: 'Roboto Mono', family: '"Roboto Mono", monospace' }
+    { name: 'Dancing Script', value: 'Dancing Script', family: '"Dancing Script", cursive' },
+    { name: 'Pacifico', value: 'Pacifico', family: '"Pacifico", cursive' },
+    { name: 'Great Vibes', value: 'Great Vibes', family: '"Great Vibes", cursive' }
   ];
   const teluguBookFonts = [
     { name: 'Noto Sans Telugu', value: 'Noto Sans Telugu', family: '"Noto Sans Telugu", sans-serif' },
     { name: 'Noto Serif Telugu', value: 'Noto Serif Telugu', family: '"Noto Serif Telugu", serif' },
-    { name: 'Mandali', value: 'Mandali', family: '"Mandali", sans-serif' },
-    { name: 'Mallanna', value: 'Mallanna', family: '"Mallanna", sans-serif' },
+    { name: 'Lakki Reddy', value: 'Lakki Reddy', family: '"Lakki Reddy", cursive' },
+    { name: 'Timmana', value: 'Timmana', family: '"Timmana", sans-serif' },
     { name: 'Gurajada', value: 'Gurajada', family: '"Gurajada", serif' },
     { name: 'Sree Krushnadevaraya', value: 'Sree Krushnadevaraya', family: '"Sree Krushnadevaraya", serif' }
   ];
@@ -2175,7 +2246,13 @@
 
   let steps = 0, goal = 7000, sensOn = false;
   let gravityBaseline = null, motionArmed = true, lastStepAt = 0, sensorEventCount = 0;
-  function updSteps() { document.getElementById('stepsDisplay').textContent = `${steps.toLocaleString()} / ${goal.toLocaleString()}`; }
+  function updSteps() {
+    document.getElementById('stepsDisplay').textContent = `${steps.toLocaleString()} / ${goal.toLocaleString()}`;
+    document.getElementById('stepsProgress').style.width = `${Math.min(100, steps / goal * 100)}%`;
+    document.getElementById('stepDistance').textContent = `${(steps * 0.00075).toFixed(2)} km`;
+    document.getElementById('stepCalories').textContent = `${Math.round(steps * 0.04)} kcal`;
+    document.getElementById('stepMinutes').textContent = `${Math.floor(steps / 100)} min`;
+  }
   function setStepTarget(g) { goal = g; updSteps(); }
   function resetSteps() {
     steps = 0;
@@ -2562,6 +2639,179 @@
     musicAudio.playbackRate = Number(speed);
   }
 
+  const translatorLanguages = [
+    { code: 'en-US', key: 'en', name: 'English' },
+    { code: 'te-IN', key: 'te', name: 'Telugu' },
+    { code: 'hi-IN', key: 'hi', name: 'Hindi' },
+    { code: 'ta-IN', key: 'ta', name: 'Tamil' },
+    { code: 'kn-IN', key: 'kn', name: 'Kannada' },
+    { code: 'ml-IN', key: 'ml', name: 'Malayalam' },
+    { code: 'mr-IN', key: 'mr', name: 'Marathi' },
+    { code: 'bn-IN', key: 'bn', name: 'Bengali' },
+    { code: 'gu-IN', key: 'gu', name: 'Gujarati' },
+    { code: 'ur-PK', key: 'ur', name: 'Urdu' },
+    { code: 'es-ES', key: 'es', name: 'Spanish' },
+    { code: 'fr-FR', key: 'fr', name: 'French' },
+    { code: 'de-DE', key: 'de', name: 'German' },
+    { code: 'ar-SA', key: 'ar', name: 'Arabic' },
+    { code: 'ja-JP', key: 'ja', name: 'Japanese' },
+    { code: 'ko-KR', key: 'ko', name: 'Korean' },
+    { code: 'zh-CN', key: 'zh', name: 'Chinese' }
+  ];
+  const offlinePhraseDictionary = [
+    ['hello', ['hello', 'నమస్కారం', 'नमस्ते', 'வணக்கம்', 'ನಮಸ್ಕಾರ', 'നമസ്കാരം', 'नमस्कार', 'হ্যালো', 'નમસ્તે', 'سلام', 'hola', 'bonjour', 'hallo', 'مرحبا', 'こんにちは', '안녕하세요', '你好']],
+    ['good morning', ['good morning', 'శుభోదయం', 'सुप्रभात', 'காலை வணக்கம்', 'ಶುಭೋದಯ', 'സുപ്രഭാതം', 'शुभ प्रभात', 'সুপ্রভাত', 'સુપ્રભાત', 'صبح بخیر', 'buenos días', 'bonjour', 'guten Morgen', 'صباح الخير', 'おはようございます', '좋은 아침', '早上好']],
+    ['thank you', ['thank you', 'ధన్యవాదాలు', 'धन्यवाद', 'நன்றி', 'ಧನ್ಯವಾದಗಳು', 'നന്ദി', 'धन्यवाद', 'ধন্যবাদ', 'આભાર', 'شکریہ', 'gracias', 'merci', 'danke', 'شكرا', 'ありがとう', '감사합니다', '谢谢']],
+    ['how are you?', ['how are you?', 'మీరు ఎలా ఉన్నారు?', 'आप कैसे हैं?', 'நீங்கள் எப்படி இருக்கிறீர்கள்?', 'ನೀವು ಹೇಗಿದ್ದೀರಿ?', 'സുഖമാണോ?', 'तुम्ही कसे आहात?', 'আপনি কেমন আছেন?', 'તમે કેમ છો?', 'آپ کیسے ہیں؟', '¿cómo estás?', 'comment allez-vous ?', 'wie geht es dir?', 'كيف حالك؟', 'お元気ですか？', '어떻게 지내세요?', '你好吗？']],
+    ['please', ['please', 'దయచేసి', 'कृपया', 'தயவுசெய்து', 'ದಯವಿಟ್ಟು', 'ദയവായി', 'कृपया', 'অনুগ্রহ করে', 'કૃપા કરીને', 'براہ کرم', 'por favor', 's’il vous plaît', 'bitte', 'من فضلك', 'お願いします', '부탁합니다', '请']],
+    ['yes', ['yes', 'అవును', 'हाँ', 'ஆம்', 'ಹೌದು', 'അതെ', 'होय', 'হ্যাঁ', 'હા', 'ہاں', 'sí', 'oui', 'ja', 'نعم', 'はい', '네', '是']],
+    ['no', ['no', 'కాదు', 'नहीं', 'இல்லை', 'ಇಲ್ಲ', 'ഇല്ല', 'नाही', 'না', 'ના', 'نہیں', 'no', 'non', 'nein', 'لا', 'いいえ', '아니요', '不']],
+    ['goodbye', ['goodbye', 'వీడ్కోలు', 'अलविदा', 'பிரியாவிடை', 'ವಿದಾಯ', 'വിട', 'निरोप', 'বিদায়', 'આવજો', 'خدا حافظ', 'adiós', 'au revoir', 'auf Wiedersehen', 'مع السلامة', 'さようなら', '안녕히 가세요', '再见']]
+  ];
+  const sourceLanguageSelect = document.getElementById('sourceLanguage');
+  const targetLanguageSelect = document.getElementById('targetLanguage');
+  const translatorSource = document.getElementById('translatorSource');
+  const translatorTarget = document.getElementById('translatorTarget');
+  const translatorStatus = document.getElementById('translatorStatus');
+  const savedPhraseStorageKey = 'outlet_offline_phrases_v1';
+  let savedOfflinePhrases = [];
+  try {
+    savedOfflinePhrases = JSON.parse(localStorage.getItem(savedPhraseStorageKey) || '[]');
+    if (!Array.isArray(savedOfflinePhrases)) savedOfflinePhrases = [];
+  } catch (error) {
+    console.error('Unable to load saved offline phrases', error);
+  }
+  translatorLanguages.forEach(language => {
+    sourceLanguageSelect.add(new Option(language.name, language.code));
+    targetLanguageSelect.add(new Option(language.name, language.code));
+  });
+  sourceLanguageSelect.value = 'en-US';
+  targetLanguageSelect.value = 'te-IN';
+
+  function normalizedPhrase(text) {
+    return text.trim().toLocaleLowerCase().replace(/[.!?؟。！，,]+$/u, '').trim();
+  }
+
+  function translateOffline() {
+    const text = translatorSource.value.trim();
+    const source = translatorLanguages.find(item => item.code === sourceLanguageSelect.value);
+    const target = translatorLanguages.find(item => item.code === targetLanguageSelect.value);
+    if (!text || !source || !target) {
+      translatorStatus.textContent = 'Enter text and choose both languages.';
+      return;
+    }
+    if (source.key === target.key) {
+      translatorTarget.value = text;
+      translatorStatus.textContent = 'Source and target languages match.';
+      return;
+    }
+    const normalized = normalizedPhrase(text);
+    const custom = savedOfflinePhrases.find(phrase =>
+      phrase.source === source.key && phrase.target === target.key &&
+      normalizedPhrase(phrase.input) === normalized
+    );
+    if (custom) {
+      translatorTarget.value = custom.output;
+      translatorStatus.textContent = 'Translated using your saved offline phrase.';
+      return;
+    }
+    const entry = offlinePhraseDictionary.find(phrase =>
+      normalizedPhrase(phrase[1][translatorLanguages.findIndex(item => item.key === source.key)]) === normalized
+    );
+    const translation = entry?.[1][translatorLanguages.findIndex(item => item.key === target.key)];
+    if (translation) {
+      translatorTarget.value = translation;
+      translatorStatus.textContent = 'Translated using the built-in offline phrase dictionary.';
+    } else {
+      translatorTarget.value = '';
+      translatorStatus.textContent = 'No built-in match offline. Enter a translation and save it as a custom phrase.';
+    }
+  }
+
+  function swapTranslatorLanguages() {
+    const sourceCode = sourceLanguageSelect.value;
+    sourceLanguageSelect.value = targetLanguageSelect.value;
+    targetLanguageSelect.value = sourceCode;
+    const sourceText = translatorSource.value;
+    translatorSource.value = translatorTarget.value;
+    translatorTarget.value = sourceText;
+  }
+
+  function saveOfflinePhrase() {
+    const input = translatorSource.value.trim();
+    const output = translatorTarget.value.trim();
+    const source = translatorLanguages.find(item => item.code === sourceLanguageSelect.value);
+    const target = translatorLanguages.find(item => item.code === targetLanguageSelect.value);
+    if (!input || !output || !source || !target) {
+      translatorStatus.textContent = 'Enter both the original phrase and its translation before saving.';
+      return;
+    }
+    savedOfflinePhrases = savedOfflinePhrases.filter(phrase =>
+      !(phrase.source === source.key && phrase.target === target.key &&
+        normalizedPhrase(phrase.input) === normalizedPhrase(input))
+    );
+    savedOfflinePhrases.unshift({ source: source.key, target: target.key, input, output });
+    try {
+      localStorage.setItem(savedPhraseStorageKey, JSON.stringify(savedOfflinePhrases));
+      renderSavedOfflinePhrases();
+      translatorStatus.textContent = 'Phrase saved on this device for offline use.';
+    } catch (error) {
+      translatorStatus.textContent = 'Could not save this phrase in local storage.';
+      console.error('Unable to save offline phrase', error);
+    }
+  }
+
+  function renderSavedOfflinePhrases() {
+    const list = document.getElementById('savedPhraseList');
+    list.replaceChildren();
+    if (!savedOfflinePhrases.length) {
+      list.textContent = 'No custom phrases saved yet.';
+      return;
+    }
+    savedOfflinePhrases.slice(0, 20).forEach(phrase => {
+      const row = document.createElement('div');
+      row.style.cssText = 'padding:8px 0;border-bottom:1px solid var(--border)';
+      row.textContent = `${phrase.input} → ${phrase.output}`;
+      list.appendChild(row);
+    });
+  }
+
+  function startTranslatorVoice() {
+    if (window.AndroidBridge?.startVoiceInput) {
+      window.AndroidBridge.startVoiceInput(sourceLanguageSelect.value);
+    } else {
+      translatorStatus.textContent = 'Native voice input is available in the Outlet Android app.';
+    }
+  }
+
+  window.onVoiceRecognized = text => {
+    translatorSource.value = text;
+    translateOffline();
+  };
+  window.onBridgeMessage = message => {
+    translatorStatus.textContent = message;
+  };
+
+  function speakTranslatorText(which) {
+    const source = which === 'source';
+    const text = source ? translatorSource.value : translatorTarget.value;
+    const language = source ? sourceLanguageSelect.value : targetLanguageSelect.value;
+    if (!text.trim()) {
+      translatorStatus.textContent = 'Enter text before using the speaker.';
+      return;
+    }
+    if (window.AndroidBridge?.speakText) {
+      window.AndroidBridge.speakText(text, language);
+    } else if ('speechSynthesis' in window) {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = language;
+      window.speechSynthesis.speak(utterance);
+    } else {
+      translatorStatus.textContent = 'Text-to-speech is not available on this device.';
+    }
+  }
+
+  renderSavedOfflinePhrases();
   applySettingsUI();
 </script>
 </body>

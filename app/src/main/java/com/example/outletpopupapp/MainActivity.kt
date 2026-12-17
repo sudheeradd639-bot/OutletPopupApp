@@ -8,6 +8,8 @@ import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
+import android.speech.RecognizerIntent
+import android.speech.tts.TextToSpeech
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -24,6 +26,7 @@ import android.webkit.WebViewClient
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import java.util.Locale
 import kotlin.math.max
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
@@ -34,6 +37,8 @@ class MainActivity : ComponentActivity() {
     private lateinit var panel: LinearLayout
     private lateinit var webView: WebView
     private lateinit var resizeHandle: TextView
+    private lateinit var windowManager: WindowManager
+    private lateinit var overlayParams: WindowManager.LayoutParams
     private var isMinimized = false
     private var isMaximized = false
 
@@ -50,6 +55,45 @@ class MainActivity : ComponentActivity() {
     private var waitingForSpecialAccess: SpecialAccess? = null
     private var waitingForNotificationPermission = false
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private var waitingForVoicePermission = false
+    private var voiceLanguage = "en-US"
+    private var textToSpeech: TextToSpeech? = null
+    private var textToSpeechReady = false
+    private var pendingSpeech: Pair<String, String>? = null
+
+    private val overlayPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        if (Settings.canDrawOverlays(this)) {
+            createWindowContent()
+            applyWindowBounds()
+            moveTaskToBack(true)
+        } else {
+            Toast.makeText(this, "Allow display over other apps to use Outlet's popup.", Toast.LENGTH_LONG).show()
+            finish()
+        }
+    }
+
+    private val voiceInputLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val recognized = result.data
+                ?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+                ?.firstOrNull()
+            if (recognized != null) {
+                val encoded = org.json.JSONObject.quote(recognized)
+                webView.evaluateJavascript("window.onVoiceRecognized($encoded)", null)
+            }
+        }
+    }
+
+    private val microphonePermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        waitingForVoicePermission = false
+        if (granted) launchVoiceInput() else showBridgeMessage("Microphone permission is required for voice input.")
+    }
 
     private val filePickerLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -82,9 +126,25 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         configureWindow()
-        createWindowContent()
-        applyWindowBounds()
+        textToSpeech = TextToSpeech(this) { status ->
+            textToSpeechReady = status == TextToSpeech.SUCCESS
+            if (textToSpeechReady) {
+                pendingSpeech?.let { (text, language) -> speak(text, language) }
+                pendingSpeech = null
+            }
+        }
+        if (Settings.canDrawOverlays(this)) {
+            createWindowContent()
+            applyWindowBounds()
+            moveTaskToBack(true)
+        } else {
+            setContentView(View(this))
+            overlayPermissionLauncher.launch(
+                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
+            )
+        }
     }
 
     override fun onResume() {
@@ -108,8 +168,10 @@ class MainActivity : ComponentActivity() {
         windowX = (screenWidth - windowWidth) / 2
         windowY = (screenHeight - windowHeight) / 2
         expandedHeight = windowHeight
+        window.setLayout(1, 1)
     }
 
+    @Suppress("DEPRECATION")
     private fun createWindowContent() {
         panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -128,7 +190,7 @@ class MainActivity : ComponentActivity() {
             setBackgroundColor(Color.rgb(38, 50, 56))
         }
         val title = TextView(this).apply {
-            text = "Outlet"
+            text = "📦 Outlet"
             textSize = 16f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER_VERTICAL
@@ -136,9 +198,9 @@ class MainActivity : ComponentActivity() {
             setOnTouchListener { _, event -> handleDrag(event) }
         }
         header.addView(title, LinearLayout.LayoutParams(0, dp(48), 1f))
-        header.addView(headerButton("−", "Minimize Outlet") { toggleMinimized() })
+        header.addView(headerButton("—", "Minimize Outlet") { toggleMinimized() })
         header.addView(headerButton("□", "Maximize or restore Outlet") { toggleMaximized() })
-        header.addView(headerButton("×", "Close Outlet") { finish() })
+        header.addView(headerButton("✕", "Close Outlet") { finish() })
         panel.addView(
             header,
             LinearLayout.LayoutParams(
@@ -217,7 +279,25 @@ class MainActivity : ComponentActivity() {
             )
         )
 
-        setContentView(panel)
+        val overlayType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+        } else {
+            WindowManager.LayoutParams.TYPE_PHONE
+        }
+        overlayParams = WindowManager.LayoutParams(
+            windowWidth,
+            windowHeight,
+            overlayType,
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+            x = windowX
+            y = windowY
+        }
+        windowManager.addView(panel, overlayParams)
     }
 
     private fun headerButton(symbol: String, description: String, action: () -> Unit) =
@@ -332,15 +412,14 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun applyWindowBounds() {
-        val params = window.attributes
-        params.gravity = Gravity.TOP or Gravity.START
-        params.width = windowWidth
-        params.height = windowHeight
-        params.x = windowX.coerceIn(0, max(0, screenWidth - windowWidth))
-        params.y = windowY.coerceIn(0, max(0, screenHeight - windowHeight))
-        windowX = params.x
-        windowY = params.y
-        window.attributes = params
+        if (!::panel.isInitialized || !panel.isAttachedToWindow) return
+        overlayParams.width = windowWidth
+        overlayParams.height = windowHeight
+        overlayParams.x = windowX.coerceIn(0, max(0, screenWidth - windowWidth))
+        overlayParams.y = windowY.coerceIn(0, max(0, screenHeight - windowHeight))
+        windowX = overlayParams.x
+        windowY = overlayParams.y
+        windowManager.updateViewLayout(panel, overlayParams)
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
@@ -366,6 +445,77 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface
         fun cancelAlarm(id: Long) {
             runOnUiThread { AlarmScheduler.cancel(this@MainActivity, id) }
+        }
+
+        @JavascriptInterface
+        fun startVoiceInput(langCode: String) {
+            runOnUiThread {
+                voiceLanguage = langCode.ifBlank { "en-US" }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+                    checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) !=
+                    android.content.pm.PackageManager.PERMISSION_GRANTED
+                ) {
+                    if (!waitingForVoicePermission) {
+                        waitingForVoicePermission = true
+                        microphonePermissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+                    }
+                } else {
+                    launchVoiceInput()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun speakText(text: String, langCode: String) {
+            if (text.isBlank()) return
+            runOnUiThread {
+                if (!textToSpeechReady) pendingSpeech = text.take(MAX_SPEECH_LENGTH) to langCode
+                else speak(text.take(MAX_SPEECH_LENGTH), langCode)
+            }
+        }
+    }
+
+    private fun launchVoiceInput() {
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, voiceLanguage)
+            putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+            putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak now")
+        }
+        try {
+            voiceInputLauncher.launch(intent)
+        } catch (exception: RuntimeException) {
+            showBridgeMessage("Voice input is unavailable: ${exception.message.orEmpty()}")
+        }
+    }
+
+    private fun speak(text: String, langCode: String) {
+        val locale = Locale.forLanguageTag(langCode)
+        val tts = textToSpeech ?: return
+        val languageStatus = tts.setLanguage(locale)
+        if (languageStatus == TextToSpeech.LANG_MISSING_DATA ||
+            languageStatus == TextToSpeech.LANG_NOT_SUPPORTED
+        ) {
+            showBridgeMessage("Text-to-speech is not available for ${locale.displayLanguage}.")
+            return
+        }
+        tts.setAudioAttributes(
+            android.media.AudioAttributes.Builder()
+                .setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
+                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH)
+                .build()
+        )
+        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "outlet-speech")
+    }
+
+    private fun showBridgeMessage(message: String) {
+        runOnUiThread {
+            if (::webView.isInitialized && !webView.isDestroyed) {
+                val encoded = org.json.JSONObject.quote(message)
+                webView.evaluateJavascript("window.onBridgeMessage?.($encoded)", null)
+            } else {
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+            }
         }
     }
 
@@ -469,10 +619,16 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         filePathCallback?.onReceiveValue(null)
         filePathCallback = null
+        if (::panel.isInitialized && panel.isAttachedToWindow) {
+            windowManager.removeView(panel)
+        }
         if (::webView.isInitialized) {
             webView.stopLoading()
             webView.destroy()
         }
+        textToSpeech?.stop()
+        textToSpeech?.shutdown()
+        textToSpeech = null
         super.onDestroy()
     }
 
@@ -493,6 +649,7 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         private const val MAX_ALARM_TITLE_LENGTH = 120
+        private const val MAX_SPEECH_LENGTH = 4000
     }
 }
 
