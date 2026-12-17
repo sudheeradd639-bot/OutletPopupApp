@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Personal Digital Assistant</title>
-  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Caveat:wght@400;600;700&family=Gurajada&family=Inter:wght@400;500;600;700&family=Lora:wght@400;600;700&family=Mandali&family=Mallanna&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Serif+Telugu:wght@400;600;700&family=Playfair+Display:wght@400;600;700&family=Poppins:wght@400;500;600;700&family=Roboto+Mono:wght@400;600&family=Sree+Krushnadevaraya&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #f4f5f7;
@@ -58,7 +58,7 @@
     }
 
     /* 1. WELCOME SPLASH SCREEN */
-    #splashView {
+    #screen-welcome {
       justify-content: center;
       align-items: center;
       padding: 24px;
@@ -200,6 +200,105 @@
       gap: 14px;
     }
 
+    .music-card {
+      padding: 18px;
+      margin-bottom: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .music-file-input {
+      width: 100%;
+      padding: 10px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .music-track-name {
+      margin: 14px 0 4px;
+      overflow-wrap: anywhere;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .music-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .music-controls .pill-btn { min-width: 46px; }
+    .music-controls .active { background: var(--primary); color: var(--primary-text); }
+
+    .music-progress-row {
+      display: grid;
+      grid-template-columns: 42px 1fr 42px;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .music-progress-row input,
+    .music-volume-row input,
+    .eq-band input { width: 100%; accent-color: var(--teal); }
+
+    .music-volume-row {
+      display: grid;
+      grid-template-columns: 65px 1fr;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .music-playlist {
+      max-height: 210px;
+      overflow-y: auto;
+      list-style: none;
+    }
+
+    .music-playlist li {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      overflow-wrap: anywhere;
+      cursor: pointer;
+    }
+
+    .music-playlist li.active {
+      color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 10%, transparent);
+      font-weight: 700;
+    }
+
+    .music-eq-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .eq-band { min-width: 0; text-align: center; }
+    .eq-band label { display: block; font-size: 10px; color: var(--muted); }
+    .eq-band input { height: 22px; }
+
+    .music-select {
+      padding: 9px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+    }
+
     .tool-tile {
       background: var(--card);
       border: 1px solid var(--border);
@@ -302,6 +401,32 @@
       border-bottom: 1px solid #e6dec8;
       flex-wrap: wrap;
       gap: 8px;
+    }
+
+    .book-font-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 8px 14px;
+      background: #fffdf8;
+      border-bottom: 1px solid #e6dec8;
+    }
+
+    .book-font-controls label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .book-font-controls select {
+      max-width: 46%;
+      padding: 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: white;
+      color: #1e293b;
+      font-size: 12px;
     }
 
     .seg-btns {
@@ -764,12 +889,48 @@
       color: var(--primary-text);
       border-color: var(--primary);
     }
+
+    .alarm-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(15, 23, 42, 0.72);
+    }
+
+    .alarm-overlay.open { display: flex; }
+
+    .alarm-card {
+      width: min(100%, 360px);
+      padding: 26px 22px;
+      border-radius: 22px;
+      background: var(--card);
+      color: var(--text);
+      text-align: center;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.3);
+    }
+
+    .alarm-card h2 { margin: 8px 0; }
+    .alarm-card p { margin: 10px 0 18px; color: var(--muted); }
+    .alarm-stop {
+      width: 100%;
+      padding: 14px;
+      border: 0;
+      border-radius: 12px;
+      background: #dc2626;
+      color: white;
+      font-size: 16px;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
 
 <!-- 1. WELCOME SPLASH SCREEN -->
-<div id="splashView" class="view active" onclick="openView('homeView')">
+<div id="screen-welcome" class="view active" onclick="openView('screen-home')">
   <div class="splash-welcome">Welcome</div>
   <div class="splash-card">
     <div class="splash-greet" id="splashGreeting">Good Night 🌙</div>
@@ -779,7 +940,7 @@
 </div>
 
 <!-- 2. DASHBOARD -->
-<div id="homeView" class="view">
+<div id="screen-home" class="view">
   <div class="container">
     <div class="dash-header">
       <div>
@@ -822,6 +983,12 @@
         <div class="tile-title">Steps</div>
         <div class="sub-caption">Auto Pedometer</div>
       </div>
+
+      <div class="tool-tile" onclick="openView('screen-music')">
+        <div class="tile-icon">🎵</div>
+        <div class="tile-title">Music Player</div>
+        <div class="sub-caption">Playlist • Equalizer</div>
+      </div>
     </div>
   </div>
 </div>
@@ -855,6 +1022,23 @@
     </div>
   </div>
 
+  <div class="book-font-controls">
+    <label for="bookFontLanguage">Font set</label>
+    <select id="bookFontLanguage" onchange="updateBookFontOptions()">
+      <option value="english">English</option>
+      <option value="telugu">Telugu</option>
+    </select>
+    <label for="bookFont">Font</label>
+    <select id="bookFont" onchange="setBookFont(this.value)">
+      <option value="system">System Sans</option>
+      <option value="Poppins">Poppins</option>
+      <option value="Lora">Lora</option>
+      <option value="Playfair Display">Playfair Display</option>
+      <option value="Caveat">Caveat</option>
+      <option value="Roboto Mono">Roboto Mono</option>
+    </select>
+  </div>
+
   <div class="book-canvas-area">
     <textarea id="bookTextArea" placeholder="Write your thoughts on this page..." oninput="saveBookPage()"></textarea>
     <canvas id="bookDrawCanvas"></canvas>
@@ -871,7 +1055,7 @@
 <div id="todoView" class="view">
   <div class="container">
     <div class="top-nav">
-      <button class="round-btn" onclick="openView('homeView')">←</button>
+      <button class="round-btn" onclick="openView('screen-home')">←</button>
       <h2>To-Do List</h2>
       <button class="round-btn" onclick="openView('todoSettingsView')" title="Settings">⚙️</button>
     </div>
@@ -1016,7 +1200,7 @@
 
   <div class="settings-footer-bar">
     <button onclick="openView('todoView')">PREVIOUS</button>
-    <button onclick="openView('homeView')">MAIN PAGE</button>
+    <button onclick="openView('screen-home')">MAIN PAGE</button>
     <button onclick="openView('timerView')">NEXT</button>
     <button onclick="openView('todoView')">✕ CLOSE</button>
   </div>
@@ -1027,11 +1211,8 @@
   <div class="modal-card">
     <h3>New Task</h3>
     <input type="text" id="newTaskTitle" class="modal-field" placeholder="Task title (e.g., Buy Fresh Groceries)" />
-    <input type="time" id="newTaskTime" class="modal-field" value="18:15" />
-    <label style="display:flex;align-items:center;gap:8px;margin:4px 0 14px;font-size:13px;color:var(--muted);">
-      <input type="checkbox" id="newTaskAlarm" style="width:auto;margin:0;">
-      Ring a one-time alarm at this task time
-    </label>
+    <label for="newTaskAlarmTime" style="display:block;margin:4px 0 8px;font-size:13px;color:var(--muted);">Alarm date &amp; time (optional)</label>
+    <input type="datetime-local" id="newTaskAlarmTime" class="modal-field" />
     <div class="cat-pills">
       <div class="cat-pill-opt selected" onclick="selectModalCat('Personal', this)">Personal</div>
       <div class="cat-pill-opt" onclick="selectModalCat('Work', this)">Work</div>
@@ -1041,6 +1222,15 @@
       <button class="pill-btn" onclick="closeNewTaskModal()">Cancel</button>
       <button class="pill-btn dark" onclick="createNewTask()">Add Task</button>
     </div>
+  </div>
+</div>
+
+<div id="alarmOverlay" class="alarm-overlay" role="dialog" aria-modal="true" aria-labelledby="alarmTitle">
+  <div class="alarm-card">
+    <div style="font-size:36px">⏰</div>
+    <h2 id="alarmTitle">Task reminder</h2>
+    <p id="alarmMessage"></p>
+    <button class="alarm-stop" onclick="stopInAppAlarm()">Stop Alarm</button>
   </div>
 </div>
 
@@ -1060,7 +1250,7 @@
 <div id="timerView" class="view">
   <div class="container">
     <div class="top-nav">
-      <button class="round-btn" onclick="openView('homeView')">←</button>
+      <button class="round-btn" onclick="openView('screen-home')">←</button>
       <h2>Stopwatch & Timer</h2>
       <button class="round-btn" onclick="toggleTheme()">🌙</button>
     </div>
@@ -1097,7 +1287,7 @@
 <div id="counterView" class="view">
   <div class="container">
     <div class="top-nav">
-      <button class="round-btn" onclick="openView('homeView')">←</button>
+      <button class="round-btn" onclick="openView('screen-home')">←</button>
       <h2>Number Counter</h2>
       <button class="reset-pill" onclick="resetCounter()">Reset</button>
     </div>
@@ -1118,7 +1308,7 @@
 <div id="stepsView" class="view">
   <div class="container">
     <div class="top-nav">
-      <button class="round-btn" onclick="openView('homeView')">←</button>
+      <button class="round-btn" onclick="openView('screen-home')">←</button>
       <h2>Step Pedometer</h2>
       <button class="reset-pill" onclick="resetSteps()">Reset</button>
     </div>
@@ -1133,11 +1323,81 @@
       <div class="big-num" id="stepsDisplay" style="font-size:32px;">0 / 7,000</div>
       <div class="btn-row">
         <button class="pill-btn dark" id="sensorBtn" onclick="toggleSensor()">👟 Start Walking Sensor</button>
-        <button class="pill-btn" onclick="addStep()">+1 Step</button>
       </div>
+      <p class="sub-caption" id="sensorStatus" role="status">Sensor stopped</p>
     </div>
   </div>
 </div>
+
+<!-- 9. MUSIC PLAYER VIEW -->
+<div id="screen-music" class="view">
+  <div class="container">
+    <div class="top-nav">
+      <button class="round-btn" onclick="openView('screen-home')" aria-label="Back to tools">←</button>
+      <h2>🎵 Music Player</h2>
+      <span></span>
+    </div>
+
+    <div class="music-card">
+      <label class="suite-label" for="musicFiles">LOCAL AUDIO PLAYLIST</label>
+      <input id="musicFiles" class="music-file-input" type="file" accept="audio/*" multiple>
+      <div id="musicTrackName" class="music-track-name">Select audio files to begin</div>
+      <div id="musicTrackPosition" class="sub-caption">No tracks loaded</div>
+      <div class="music-progress-row">
+        <span id="musicCurrentTime">0:00</span>
+        <input id="musicSeek" type="range" min="0" max="1000" value="0" aria-label="Seek through track" disabled>
+        <span id="musicTotalTime">0:00</span>
+      </div>
+      <div class="music-controls">
+        <button id="musicShuffle" class="pill-btn" onclick="toggleMusicShuffle()" aria-pressed="false">🔀 Shuffle</button>
+        <button class="pill-btn" onclick="playPreviousTrack()" aria-label="Previous track">⏮</button>
+        <button id="musicPlayPause" class="pill-btn dark" onclick="toggleMusicPlayback()" aria-label="Play">▶ Play</button>
+        <button class="pill-btn" onclick="playNextTrack(false)" aria-label="Next track">⏭</button>
+        <button id="musicRepeat" class="pill-btn" onclick="toggleMusicRepeat()" aria-pressed="false">🔁 Repeat off</button>
+      </div>
+      <label class="music-volume-row" for="musicVolume">
+        <span>🔊 Volume</span>
+        <input id="musicVolume" type="range" min="0" max="1" step="0.01" value="0.85">
+      </label>
+    </div>
+
+    <div class="music-card">
+      <label class="suite-label" for="musicEqPreset">5-BAND EQUALIZER</label>
+      <select id="musicEqPreset" class="music-select" onchange="applyMusicEqPreset(this.value)">
+        <option value="normal">Normal</option>
+        <option value="bass">Bass Boost</option>
+        <option value="pop">Pop</option>
+        <option value="rock">Rock</option>
+        <option value="vocal">Vocal</option>
+        <option value="custom" disabled>Custom</option>
+      </select>
+      <div class="music-eq-grid">
+        <div class="eq-band"><label for="eq60">60 Hz</label><input id="eq60" data-eq="0" type="range" min="-12" max="12" value="0" oninput="updateMusicEqBand(this)"></div>
+        <div class="eq-band"><label for="eq250">250 Hz</label><input id="eq250" data-eq="1" type="range" min="-12" max="12" value="0" oninput="updateMusicEqBand(this)"></div>
+        <div class="eq-band"><label for="eq1k">1 kHz</label><input id="eq1k" data-eq="2" type="range" min="-12" max="12" value="0" oninput="updateMusicEqBand(this)"></div>
+        <div class="eq-band"><label for="eq4k">4 kHz</label><input id="eq4k" data-eq="3" type="range" min="-12" max="12" value="0" oninput="updateMusicEqBand(this)"></div>
+        <div class="eq-band"><label for="eq10k">10 kHz</label><input id="eq10k" data-eq="4" type="range" min="-12" max="12" value="0" oninput="updateMusicEqBand(this)"></div>
+      </div>
+      <label class="music-volume-row" for="musicSpeed">
+        <span>Playback speed</span>
+        <select id="musicSpeed" class="music-select" onchange="setMusicSpeed(this.value)">
+          <option value="0.75">0.75×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.25">1.25×</option>
+          <option value="1.5">1.5×</option>
+          <option value="2">2×</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="music-card">
+      <div class="suite-label">PLAYLIST</div>
+      <ol id="musicPlaylist" class="music-playlist" aria-label="Audio playlist"></ol>
+    </div>
+  </div>
+</div>
+
+<audio id="musicAudio" preload="metadata"></audio>
 
 <script>
   let settings = JSON.parse(localStorage.getItem('pda_todo_settings') || 'null') || {
@@ -1280,8 +1540,32 @@
   function openView(id) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.getElementById(id).classList.add('active');
-    if (id === 'bookView') resizeBookCanvas();
+    if (id !== 'screen-home') lastHomeTapAt = 0;
+    if (id === 'bookView') {
+      resizeBookCanvas();
+      updateBookFontOptions();
+    }
   }
+
+  let lastHomeTapAt = 0;
+  const homeView = document.getElementById('screen-home');
+  homeView.addEventListener('dblclick', event => {
+    if (event.target.closest('.book-hero, .tool-tile, button')) return;
+    openView('screen-welcome');
+  });
+  homeView.addEventListener('touchend', event => {
+    if (event.target.closest('.book-hero, .tool-tile, button')) {
+      lastHomeTapAt = 0;
+      return;
+    }
+    const now = Date.now();
+    if (now - lastHomeTapAt < 450) {
+      lastHomeTapAt = 0;
+      openView('screen-welcome');
+    } else {
+      lastHomeTapAt = now;
+    }
+  }, { passive: true });
 
   function toggleTheme() {
     settings.theme = settings.theme === 'Light' ? 'Dark' : 'Light';
@@ -1366,7 +1650,7 @@
     const item = todos.find(x => x.id === id);
     if (!item) return;
     item.done = !item.done;
-    if (item.done && item.alarmEnabled && window.AndroidBridge) {
+    if (item.done && item.alarmAt && window.AndroidBridge) {
       window.AndroidBridge.cancelAlarm(item.id);
     }
     if (item.done) playCompletionFeedback(item.title);
@@ -1376,7 +1660,7 @@
   function deleteTodo(id) {
     triggerHaptic();
     const item = todos.find(x => x.id === id);
-    if (item && item.alarmEnabled && window.AndroidBridge) {
+    if (item && item.alarmAt && window.AndroidBridge) {
       window.AndroidBridge.cancelAlarm(item.id);
     }
     todos = todos.filter(x => x.id !== id);
@@ -1385,10 +1669,20 @@
 
   function openNewTaskModal() {
     document.getElementById('newTaskTitle').value = '';
-    document.getElementById('newTaskAlarm').checked = false;
+    const alarmInput = document.getElementById('newTaskAlarmTime');
+    const earliestAlarm = new Date(Date.now() + 60 * 1000);
+    earliestAlarm.setSeconds(0, 0);
+    alarmInput.min = toLocalDateTimeValue(earliestAlarm);
+    alarmInput.value = '';
     document.getElementById('newTaskModal').classList.add('open');
     setTimeout(() => document.getElementById('newTaskTitle').focus(), 80);
   }
+
+  function toLocalDateTimeValue(date) {
+    const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+    return localDate.toISOString().slice(0, 16);
+  }
+
   function closeNewTaskModal() { document.getElementById('newTaskModal').classList.remove('open'); }
   function selectModalCat(cat, el) {
     modalCategory = cat;
@@ -1397,21 +1691,23 @@
   }
   function createNewTask() {
     const title = document.getElementById('newTaskTitle').value.trim();
-    const time = document.getElementById('newTaskTime').value;
+    const alarmValue = document.getElementById('newTaskAlarmTime').value;
     if (!title) return;
+    const alarmAt = alarmValue ? new Date(alarmValue).getTime() : null;
+    if (alarmAt !== null && (!Number.isFinite(alarmAt) || alarmAt <= Date.now())) {
+      alert('Choose a future alarm time.');
+      return;
+    }
     const task = {
-      id: Date.now(), title, category: modalCategory, time,
-      alarmEnabled: document.getElementById('newTaskAlarm').checked,
+      id: Date.now(), title, category: modalCategory,
+      time: alarmValue ? alarmValue.slice(11, 16) : '',
+      alarmAt, alarmFired: false,
       done: false
     };
     todos.unshift(task);
-    if (task.alarmEnabled && time) {
-      const [hours, minutes] = time.split(':').map(Number);
-      const trigger = new Date();
-      trigger.setHours(hours, minutes, 0, 0);
-      if (trigger.getTime() <= Date.now()) trigger.setDate(trigger.getDate() + 1);
+    if (alarmAt !== null) {
       if (window.AndroidBridge) {
-        window.AndroidBridge.scheduleAlarm(task.id, task.title, trigger.getTime());
+        window.AndroidBridge.scheduleAlarm(task.id, task.title, alarmAt);
       } else {
         alert('Alarms are available in the Outlet Android app.');
       }
@@ -1420,19 +1716,101 @@
     renderTodos();
   }
 
+  const dueAlarmQueue = [];
+  let activeInAppAlarmId = null;
+  let alarmSoundInterval = null;
+  let alarmAudioContext = null;
+  function checkDueTaskAlarms() {
+    const now = Date.now();
+    const newlyDue = todos.filter(task =>
+      !task.done && task.alarmAt && !task.alarmFired && Number(task.alarmAt) <= now
+    );
+    if (!newlyDue.length) return;
+    newlyDue.forEach(task => {
+      task.alarmFired = true;
+      dueAlarmQueue.push(task);
+    });
+    renderTodos();
+    showNextDueAlarm();
+  }
+
+  function showNextDueAlarm() {
+    if (activeInAppAlarmId !== null || !dueAlarmQueue.length) return;
+    const task = dueAlarmQueue.shift();
+    activeInAppAlarmId = task.id;
+    document.getElementById('alarmTitle').textContent = task.title;
+    document.getElementById('alarmMessage').textContent = 'Your scheduled task is due now.';
+    document.getElementById('alarmOverlay').classList.add('open');
+    startAlarmBeep();
+  }
+
+  function startAlarmBeep() {
+    stopAlarmBeep();
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      alarmAudioContext = new AudioContext();
+      alarmAudioContext.resume();
+      const beep = () => {
+        if (!alarmAudioContext || alarmAudioContext.state === 'closed') return;
+        const oscillator = alarmAudioContext.createOscillator();
+        const gain = alarmAudioContext.createGain();
+        oscillator.type = 'square';
+        oscillator.frequency.value = 880;
+        gain.gain.setValueAtTime(0.7, alarmAudioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, alarmAudioContext.currentTime + 0.45);
+        oscillator.connect(gain);
+        gain.connect(alarmAudioContext.destination);
+        oscillator.start();
+        oscillator.stop(alarmAudioContext.currentTime + 0.45);
+      };
+      beep();
+      alarmSoundInterval = setInterval(beep, 700);
+    } catch (error) {
+      console.error('Unable to play in-app alarm sound', error);
+    }
+  }
+
+  function stopAlarmBeep() {
+    if (alarmSoundInterval !== null) {
+      clearInterval(alarmSoundInterval);
+      alarmSoundInterval = null;
+    }
+    if (alarmAudioContext && alarmAudioContext.state !== 'closed') {
+      alarmAudioContext.close();
+    }
+    alarmAudioContext = null;
+  }
+
+  function stopInAppAlarm() {
+    stopAlarmBeep();
+    if (activeInAppAlarmId !== null && window.AndroidBridge) {
+      window.AndroidBridge.cancelAlarm(activeInAppAlarmId);
+    }
+    activeInAppAlarmId = null;
+    document.getElementById('alarmOverlay').classList.remove('open');
+    showNextDueAlarm();
+  }
+
+  setInterval(checkDueTaskAlarms, 1000);
+  document.addEventListener('visibilitychange', checkDueTaskAlarms);
+  window.addEventListener('pageshow', checkDueTaskAlarms);
+
   let pageNum = 1, penColor = '#000000', bookMode = 'type', drawing = false;
   const bookTextArea = document.getElementById('bookTextArea');
   const bookCanvas = document.getElementById('bookDrawCanvas');
   const bookCtx = bookCanvas.getContext('2d');
 
   function openBookFullScreen() {
+    document.getElementById('bookFontLanguage').value =
+      localStorage.getItem('pda_book_font_language') || 'english';
     openView('bookView');
     if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
     setTimeout(resizeBookCanvas, 60);
   }
   function closeBookFullScreen() {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    openView('homeView');
+    openView('screen-home');
   }
   function resizeBookCanvas() {
     const box = bookCanvas.parentElement.getBoundingClientRect();
@@ -1444,6 +1822,47 @@
     img.onload = () => bookCtx.drawImage(img, 0, 0);
     img.src = saved;
   }
+
+  const englishBookFonts = [
+    { name: 'System Sans', value: 'system', family: 'system-ui, sans-serif' },
+    { name: 'Poppins', value: 'Poppins', family: '"Poppins", sans-serif' },
+    { name: 'Lora', value: 'Lora', family: '"Lora", serif' },
+    { name: 'Playfair Display', value: 'Playfair Display', family: '"Playfair Display", serif' },
+    { name: 'Caveat', value: 'Caveat', family: '"Caveat", cursive' },
+    { name: 'Roboto Mono', value: 'Roboto Mono', family: '"Roboto Mono", monospace' }
+  ];
+  const teluguBookFonts = [
+    { name: 'Noto Sans Telugu', value: 'Noto Sans Telugu', family: '"Noto Sans Telugu", sans-serif' },
+    { name: 'Noto Serif Telugu', value: 'Noto Serif Telugu', family: '"Noto Serif Telugu", serif' },
+    { name: 'Mandali', value: 'Mandali', family: '"Mandali", sans-serif' },
+    { name: 'Mallanna', value: 'Mallanna', family: '"Mallanna", sans-serif' },
+    { name: 'Gurajada', value: 'Gurajada', family: '"Gurajada", serif' },
+    { name: 'Sree Krushnadevaraya', value: 'Sree Krushnadevaraya', family: '"Sree Krushnadevaraya", serif' }
+  ];
+
+  function updateBookFontOptions() {
+    const language = document.getElementById('bookFontLanguage').value;
+    localStorage.setItem('pda_book_font_language', language);
+    const fontSelect = document.getElementById('bookFont');
+    const fonts = language === 'telugu' ? teluguBookFonts : englishBookFonts;
+    const savedFont = localStorage.getItem('pda_book_font') || 'system';
+    fontSelect.innerHTML = fonts.map(font =>
+      `<option value="${font.value}">${font.name}</option>`
+    ).join('');
+    const availableFont = fonts.some(font => font.value === savedFont)
+      ? savedFont : fonts[0].value;
+    fontSelect.value = availableFont;
+    setBookFont(availableFont);
+  }
+
+  function setBookFont(fontName) {
+    const fonts = [...englishBookFonts, ...teluguBookFonts];
+    const font = fonts.find(item => item.value === fontName) || englishBookFonts[0];
+    bookTextArea.style.fontFamily = font.family;
+    localStorage.setItem('pda_book_font', font.value);
+    if (bookTextArea.value) saveBookPage();
+  }
+
   function pickPenColor(hex, el) {
     penColor = hex;
     document.querySelectorAll('.pen-dot').forEach(d => d.classList.remove('active'));
@@ -1466,34 +1885,36 @@
   }
   function getPos(e) {
     const r = bookCanvas.getBoundingClientRect();
-    const cx = e.touches ? e.touches[0].clientX : e.clientX;
-    const cy = e.touches ? e.touches[0].clientY : e.clientY;
-    return { x: cx - r.left, y: cy - r.top };
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
   }
-  bookCanvas.addEventListener('mousedown', e => {
+
+  bookCanvas.addEventListener('pointerdown', e => {
     if (bookMode === 'type') return;
-    drawing = true; const p = getPos(e); bookCtx.beginPath(); bookCtx.moveTo(p.x, p.y);
+    e.preventDefault();
+    drawing = true;
+    bookCanvas.setPointerCapture(e.pointerId);
+    const p = getPos(e);
+    bookCtx.beginPath();
+    bookCtx.moveTo(p.x, p.y);
   });
-  bookCanvas.addEventListener('mousemove', e => {
-    if (!drawing) return;
-    const p = getPos(e); bookCtx.lineCap = 'round';
+  bookCanvas.addEventListener('pointermove', e => {
+    if (!drawing || bookMode === 'type') return;
+    e.preventDefault();
+    const p = getPos(e);
+    bookCtx.lineCap = 'round';
     if (bookMode === 'erase') { bookCtx.globalCompositeOperation = 'destination-out'; bookCtx.lineWidth = 20; }
     else { bookCtx.globalCompositeOperation = 'source-over'; bookCtx.strokeStyle = penColor; bookCtx.lineWidth = 2.5; }
-    bookCtx.lineTo(p.x, p.y); bookCtx.stroke();
+    bookCtx.lineTo(p.x, p.y);
+    bookCtx.stroke();
   });
-  window.addEventListener('mouseup', () => { if (drawing) { drawing = false; saveBookPage(); } });
-  bookCanvas.addEventListener('touchstart', e => {
-    if (bookMode === 'type') return;
-    e.preventDefault(); drawing = true; const p = getPos(e); bookCtx.beginPath(); bookCtx.moveTo(p.x, p.y);
-  }, { passive: false });
-  bookCanvas.addEventListener('touchmove', e => {
+  function finishDrawing() {
     if (!drawing) return;
-    e.preventDefault(); const p = getPos(e); bookCtx.lineCap = 'round';
-    if (bookMode === 'erase') { bookCtx.globalCompositeOperation = 'destination-out'; bookCtx.lineWidth = 20; }
-    else { bookCtx.globalCompositeOperation = 'source-over'; bookCtx.strokeStyle = penColor; bookCtx.lineWidth = 2.5; }
-    bookCtx.lineTo(p.x, p.y); bookCtx.stroke();
-  }, { passive: false });
-  bookCanvas.addEventListener('touchend', () => { if (drawing) { drawing = false; saveBookPage(); } });
+    drawing = false;
+    bookCtx.globalCompositeOperation = 'source-over';
+    saveBookPage();
+  }
+  bookCanvas.addEventListener('pointerup', finishDrawing);
+  bookCanvas.addEventListener('pointercancel', finishDrawing);
 
   function saveBookPage() {
     localStorage.setItem('pda_book_p_' + pageNum, JSON.stringify({
@@ -1501,6 +1922,8 @@
     }));
   }
   function loadBookPage(num) {
+    if (num < 1 || num > 500) return;
+    if (num !== pageNum) saveBookPage();
     pageNum = num;
     const days = ['FRI', 'SAT', 'SUN', 'MON', 'TUE', 'WED', 'THU'];
     document.getElementById('dayBadge').textContent = `DAY ${num} • ${days[(num - 1) % 7]}`;
@@ -1510,9 +1933,13 @@
     if (saved) {
       bookTextArea.value = saved.text || '';
       document.getElementById('bookDate').value = saved.date || '';
-      if (saved.color) bookTextArea.style.color = saved.color;
+      bookTextArea.style.color = saved.color || '#000000';
       if (saved.drawing) { const img = new Image(); img.onload = () => bookCtx.drawImage(img, 0, 0); img.src = saved.drawing; }
-    } else { bookTextArea.value = ''; document.getElementById('bookDate').value = ''; }
+    } else {
+      bookTextArea.value = '';
+      bookTextArea.style.color = '#000000';
+      document.getElementById('bookDate').value = '';
+    }
   }
   function turnPage(d) { loadBookPage(Math.min(500, Math.max(1, pageNum + d))); }
   function clearBookPage() { if (confirm('Clear page?')) { bookTextArea.value = ''; bookCtx.clearRect(0, 0, bookCanvas.width, bookCanvas.height); saveBookPage(); } }
@@ -1555,21 +1982,323 @@
   function saveCounter() { savedCnts.unshift(`${cnt} (${new Date().toLocaleTimeString()})`); document.getElementById('cntSavedList').innerHTML = savedCnts.map(x => `• ${x}`).join('<br>'); }
   function resetCounter() { cnt = 0; savedCnts = []; document.getElementById('cntDisplay').textContent = '0'; document.getElementById('cntSavedList').innerHTML = ''; }
 
-  let steps = 0, goal = 7000, sensOn = false, lastA = 0;
+  let steps = 0, goal = 7000, sensOn = false;
+  let gravityBaseline = null, motionArmed = true, lastStepAt = 0, sensorEventCount = 0;
   function updSteps() { document.getElementById('stepsDisplay').textContent = `${steps.toLocaleString()} / ${goal.toLocaleString()}`; }
   function setStepTarget(g) { goal = g; updSteps(); }
-  function addStep() { steps++; updSteps(); }
-  function resetSteps() { steps = 0; updSteps(); }
-  function onMotion(e) {
-    const a = e.accelerationIncludingGravity; if (!a) return;
-    const m = Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
-    if (Math.abs(m - lastA) > 3.2) { steps++; updSteps(); }
-    lastA = m;
+  function resetSteps() {
+    steps = 0;
+    gravityBaseline = null;
+    motionArmed = true;
+    updSteps();
   }
-  function toggleSensor() {
+  function onMotion(e) {
+    const acceleration = e.acceleration;
+    const gravityAcceleration = e.accelerationIncludingGravity;
+    const source = acceleration &&
+      [acceleration.x, acceleration.y, acceleration.z].every(Number.isFinite)
+      ? acceleration : gravityAcceleration;
+    if (!source || ![source.x, source.y, source.z].every(Number.isFinite)) return;
+
+    sensorEventCount++;
+    document.getElementById('sensorStatus').textContent = 'Accelerometer active — counting detected steps';
+    const magnitude = Math.sqrt(source.x * source.x + source.y * source.y + source.z * source.z);
+    let movement;
+    if (source === acceleration) {
+      movement = magnitude;
+    } else {
+      gravityBaseline = gravityBaseline === null
+        ? magnitude
+        : gravityBaseline + (magnitude - gravityBaseline) * 0.08;
+      movement = Math.abs(magnitude - gravityBaseline);
+    }
+
+    const now = Date.now();
+    const stepThreshold = source === acceleration ? 1.25 : 1.8;
+    if (movement < stepThreshold * 0.45) motionArmed = true;
+    if (motionArmed && movement >= stepThreshold && now - lastStepAt >= 300) {
+      steps++;
+      lastStepAt = now;
+      motionArmed = false;
+      updSteps();
+    }
+  }
+  async function toggleSensor() {
     const btn = document.getElementById('sensorBtn');
-    if (!sensOn) { window.addEventListener('devicemotion', onMotion); sensOn = true; btn.textContent = '⏸ Stop Sensor'; }
-    else { window.removeEventListener('devicemotion', onMotion); sensOn = false; btn.textContent = '👟 Start Walking Sensor'; }
+    const status = document.getElementById('sensorStatus');
+    if (sensOn) {
+      window.removeEventListener('devicemotion', onMotion);
+      sensOn = false;
+      btn.textContent = '👟 Start Walking Sensor';
+      status.textContent = 'Sensor stopped';
+      return;
+    }
+    if (!('DeviceMotionEvent' in window)) {
+      status.textContent = 'This device or WebView does not expose an accelerometer.';
+      return;
+    }
+    try {
+      if (typeof DeviceMotionEvent.requestPermission === 'function') {
+        const permission = await DeviceMotionEvent.requestPermission();
+        if (permission !== 'granted') {
+          status.textContent = 'Motion sensor permission was not granted.';
+          return;
+        }
+      }
+      sensorEventCount = 0;
+      gravityBaseline = null;
+      motionArmed = true;
+      window.addEventListener('devicemotion', onMotion);
+      sensOn = true;
+      btn.textContent = '⏸ Stop Sensor';
+      status.textContent = 'Waiting for accelerometer data...';
+      setTimeout(() => {
+        if (sensOn && sensorEventCount === 0) {
+          window.removeEventListener('devicemotion', onMotion);
+          sensOn = false;
+          btn.textContent = '👟 Start Walking Sensor';
+          status.textContent = 'No accelerometer data received; step counting is unavailable.';
+        }
+      }, 2500);
+    } catch (error) {
+      status.textContent = `Could not start motion sensor: ${error.message || error}`;
+    }
+  }
+
+  const musicAudio = document.getElementById('musicAudio');
+  let musicTracks = [];
+  let currentMusicTrack = -1;
+  let musicShuffleEnabled = false;
+  let musicRepeatEnabled = false;
+  let musicAudioContext = null;
+  let musicSourceNode = null;
+  let musicEqNodes = [];
+  const musicEqPresets = {
+    normal: [0, 0, 0, 0, 0],
+    bass: [9, 6, 2, 0, 0],
+    pop: [-1, 2, 5, 3, 1],
+    rock: [5, 3, -1, 3, 6],
+    vocal: [-2, 0, 4, 6, 2]
+  };
+  const musicEqFrequencies = [60, 250, 1000, 4000, 10000];
+
+  document.getElementById('musicFiles').addEventListener('change', event => {
+    const files = Array.from(event.target.files || [])
+      .filter(file => file.type.startsWith('audio/') ||
+        /\.(aac|flac|m4a|mp3|ogg|opus|wav|webm)$/i.test(file.name));
+    musicAudio.pause();
+    musicAudio.removeAttribute('src');
+    musicAudio.load();
+    musicTracks.forEach(track => URL.revokeObjectURL(track.url));
+    musicTracks = files.map(file => ({
+      name: file.name,
+      url: URL.createObjectURL(file)
+    }));
+    currentMusicTrack = -1;
+    renderMusicPlaylist();
+    if (musicTracks.length) {
+      playMusicTrack(0);
+    } else {
+      document.getElementById('musicTrackName').textContent = 'No audio files selected';
+      document.getElementById('musicTrackPosition').textContent = 'Choose one or more local audio files';
+      updateMusicProgress();
+    }
+  });
+
+  function renderMusicPlaylist() {
+    const playlist = document.getElementById('musicPlaylist');
+    playlist.replaceChildren();
+    musicTracks.forEach((track, index) => {
+      const item = document.createElement('li');
+      item.textContent = `${index + 1}. ${track.name}`;
+      item.classList.toggle('active', index === currentMusicTrack);
+      item.setAttribute('aria-current', index === currentMusicTrack ? 'true' : 'false');
+      item.addEventListener('click', () => playMusicTrack(index));
+      playlist.appendChild(item);
+    });
+  }
+
+  function ensureMusicAudioGraph() {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    if (!musicAudioContext) {
+      try {
+        musicAudioContext = new AudioContext();
+        musicSourceNode = musicAudioContext.createMediaElementSource(musicAudio);
+        musicEqNodes = musicEqFrequencies.map((frequency, index) => {
+          const filter = musicAudioContext.createBiquadFilter();
+          filter.frequency.value = frequency;
+          filter.type = index === 0 ? 'lowshelf' : index === 4 ? 'highshelf' : 'peaking';
+          if (filter.type === 'peaking') filter.Q.value = 1;
+          return filter;
+        });
+        musicSourceNode.connect(musicEqNodes[0]);
+        musicEqNodes.forEach((filter, index) => {
+          if (index < musicEqNodes.length - 1) {
+            filter.connect(musicEqNodes[index + 1]);
+          } else {
+            filter.connect(musicAudioContext.destination);
+          }
+        });
+        applyMusicEqPreset(document.getElementById('musicEqPreset').value);
+      } catch (error) {
+        console.error('Unable to initialize audio equalizer', error);
+        musicEqNodes = [];
+        return;
+      }
+    }
+    if (musicAudioContext.state === 'suspended') {
+      musicAudioContext.resume().catch(error =>
+        console.error('Unable to resume audio processing', error)
+      );
+    }
+  }
+
+  async function playMusicTrack(index) {
+    if (!musicTracks.length || index < 0 || index >= musicTracks.length) return;
+    currentMusicTrack = index;
+    const track = musicTracks[index];
+    musicAudio.src = track.url;
+    musicAudio.loop = musicRepeatEnabled;
+    musicAudio.volume = Number(document.getElementById('musicVolume').value);
+    musicAudio.playbackRate = Number(document.getElementById('musicSpeed').value);
+    document.getElementById('musicTrackName').textContent = track.name;
+    document.getElementById('musicTrackPosition').textContent =
+      `Track ${index + 1} of ${musicTracks.length}`;
+    renderMusicPlaylist();
+    try {
+      ensureMusicAudioGraph();
+      await musicAudio.play();
+    } catch (error) {
+      console.error('Unable to play selected audio track', error);
+      document.getElementById('musicTrackPosition').textContent =
+        `Unable to play this track: ${error.message || error}`;
+    }
+  }
+
+  function toggleMusicPlayback() {
+    if (currentMusicTrack < 0) {
+      document.getElementById('musicFiles').click();
+      return;
+    }
+    if (musicAudio.paused) {
+      ensureMusicAudioGraph();
+      musicAudio.play().catch(error => {
+        console.error('Unable to resume audio playback', error);
+        document.getElementById('musicTrackPosition').textContent =
+          `Unable to resume playback: ${error.message || error}`;
+      });
+    } else {
+      musicAudio.pause();
+    }
+  }
+
+  function playPreviousTrack() {
+    if (!musicTracks.length) return;
+    if (musicAudio.currentTime > 3) {
+      musicAudio.currentTime = 0;
+      return;
+    }
+    const previous = currentMusicTrack <= 0 ? musicTracks.length - 1 : currentMusicTrack - 1;
+    playMusicTrack(previous);
+  }
+
+  function playNextTrack(fromEnded) {
+    if (!musicTracks.length) return;
+    let next;
+    if (musicShuffleEnabled && musicTracks.length > 1) {
+      do {
+        next = Math.floor(Math.random() * musicTracks.length);
+      } while (next === currentMusicTrack);
+    } else if (currentMusicTrack < musicTracks.length - 1) {
+      next = currentMusicTrack + 1;
+    } else if (musicRepeatEnabled || !fromEnded) {
+      next = 0;
+    } else {
+      musicAudio.pause();
+      musicAudio.currentTime = 0;
+      return;
+    }
+    playMusicTrack(next);
+  }
+
+  function toggleMusicShuffle() {
+    musicShuffleEnabled = !musicShuffleEnabled;
+    const button = document.getElementById('musicShuffle');
+    button.classList.toggle('active', musicShuffleEnabled);
+    button.setAttribute('aria-pressed', String(musicShuffleEnabled));
+  }
+
+  function toggleMusicRepeat() {
+    musicRepeatEnabled = !musicRepeatEnabled;
+    musicAudio.loop = musicRepeatEnabled;
+    const button = document.getElementById('musicRepeat');
+    button.classList.toggle('active', musicRepeatEnabled);
+    button.setAttribute('aria-pressed', String(musicRepeatEnabled));
+    button.textContent = musicRepeatEnabled ? '🔁 Repeat on' : '🔁 Repeat off';
+  }
+
+  function formatMusicTime(seconds) {
+    if (!Number.isFinite(seconds)) return '0:00';
+    const total = Math.floor(seconds);
+    const hours = Math.floor(total / 3600);
+    const minutes = Math.floor((total % 3600) / 60);
+    const remainder = total % 60;
+    return hours
+      ? `${hours}:${String(minutes).padStart(2, '0')}:${String(remainder).padStart(2, '0')}`
+      : `${minutes}:${String(remainder).padStart(2, '0')}`;
+  }
+
+  function updateMusicProgress() {
+    const duration = musicAudio.duration;
+    const currentTime = musicAudio.currentTime || 0;
+    document.getElementById('musicCurrentTime').textContent = formatMusicTime(currentTime);
+    document.getElementById('musicTotalTime').textContent = formatMusicTime(duration);
+    const seek = document.getElementById('musicSeek');
+    seek.disabled = !Number.isFinite(duration) || duration <= 0;
+    if (!seek.matches(':active') && Number.isFinite(duration) && duration > 0) {
+      seek.value = String(Math.round(currentTime / duration * 1000));
+    }
+  }
+
+  document.getElementById('musicSeek').addEventListener('input', event => {
+    if (Number.isFinite(musicAudio.duration) && musicAudio.duration > 0) {
+      musicAudio.currentTime = Number(event.target.value) / 1000 * musicAudio.duration;
+    }
+  });
+  document.getElementById('musicVolume').addEventListener('input', event => {
+    musicAudio.volume = Number(event.target.value);
+  });
+  musicAudio.addEventListener('timeupdate', updateMusicProgress);
+  musicAudio.addEventListener('loadedmetadata', updateMusicProgress);
+  musicAudio.addEventListener('durationchange', updateMusicProgress);
+  musicAudio.addEventListener('play', () => {
+    document.getElementById('musicPlayPause').textContent = '⏸ Pause';
+    document.getElementById('musicPlayPause').setAttribute('aria-label', 'Pause');
+  });
+  musicAudio.addEventListener('pause', () => {
+    document.getElementById('musicPlayPause').textContent = '▶ Play';
+    document.getElementById('musicPlayPause').setAttribute('aria-label', 'Play');
+  });
+  musicAudio.addEventListener('ended', () => playNextTrack(true));
+
+  function applyMusicEqPreset(preset) {
+    const gains = musicEqPresets[preset];
+    if (!gains) return;
+    document.querySelectorAll('.eq-band input').forEach((input, index) => {
+      input.value = String(gains[index]);
+      if (musicEqNodes[index]) musicEqNodes[index].gain.value = gains[index];
+    });
+  }
+
+  function updateMusicEqBand(input) {
+    const index = Number(input.dataset.eq);
+    if (musicEqNodes[index]) musicEqNodes[index].gain.value = Number(input.value);
+    document.getElementById('musicEqPreset').value = 'custom';
+  }
+
+  function setMusicSpeed(speed) {
+    musicAudio.playbackRate = Number(speed);
   }
 
   applySettingsUI();
