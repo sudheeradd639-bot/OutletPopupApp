@@ -1,10 +1,3 @@
 <resources>
     <string name="app_name">Outlet Popup</string>
-    <string name="welcome_message">Open the Outlet page in a floating window that stays above your other apps.</string>
-    <string name="grant_permission">Grant overlay permission</string>
-    <string name="open_outlet">Open Outlet</string>
-    <string name="drag_popup">Drag to move Outlet</string>
-    <string name="minimize_popup">Minimize or restore Outlet</string>
-    <string name="maximize_popup">Maximize or restore Outlet</string>
-    <string name="close_popup">Close Outlet</string>
 </resources>
