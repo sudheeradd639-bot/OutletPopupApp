@@ -62,7 +62,7 @@ class MainActivity : ComponentActivity(), PopupService.Host {
         if (Settings.canDrawOverlays(this)) {
             startPopupService()
         } else {
-            Toast.makeText(this, "Allow display over other apps to use Outlet's popup.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Allow display over other apps to use Nexora's popup.", Toast.LENGTH_LONG).show()
             finish()
         }
     }
@@ -214,7 +214,7 @@ class MainActivity : ComponentActivity(), PopupService.Host {
         } catch (exception: RuntimeException) {
             Toast.makeText(
                 this,
-                "Unable to start Outlet's floating window: ${exception.message.orEmpty()}",
+                "Unable to start Nexora's floating window: ${exception.message.orEmpty()}",
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -229,7 +229,7 @@ class MainActivity : ComponentActivity(), PopupService.Host {
         } catch (exception: RuntimeException) {
             Toast.makeText(
                 this,
-                "Unable to open the requested Outlet feature: ${exception.message.orEmpty()}",
+                "Unable to open the requested Nexora feature: ${exception.message.orEmpty()}",
                 Toast.LENGTH_LONG
             ).show()
         }

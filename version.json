@@ -1,0 +1,8 @@
+{
+  "appName": "Nexora",
+  "versionName": "1.0.0",
+  "versionCode": 1,
+  "updateMessage": "Welcome to Nexora. This release includes the new Android app experience.",
+  "forceUpdate": false,
+  "playStoreUrl": "https://play.google.com/store/apps/details?id=com.example.outletpopupapp"
+}

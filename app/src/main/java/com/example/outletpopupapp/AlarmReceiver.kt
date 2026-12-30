@@ -18,7 +18,7 @@ class AlarmReceiver : BroadcastReceiver() {
         if (intent.action != ACTION_ALARM) return
 
         val alarmId = intent.getLongExtra(EXTRA_ALARM_ID, 0L)
-        val title = intent.getStringExtra(EXTRA_ALARM_TITLE).orEmpty().ifBlank { "Outlet alarm" }
+        val title = intent.getStringExtra(EXTRA_ALARM_TITLE).orEmpty().ifBlank { "Nexora alarm" }
         @Suppress("DEPRECATION")
         val wakeLock = (context.getSystemService(Context.POWER_SERVICE) as PowerManager)
             .newWakeLock(
@@ -63,7 +63,7 @@ class AlarmReceiver : BroadcastReceiver() {
                 "Alarms",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Scheduled Outlet alarms"
+                description = "Scheduled Nexora alarms"
                 enableLights(true)
                 lightColor = Color.RED
                 enableVibration(false)
