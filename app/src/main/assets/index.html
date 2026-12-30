@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Personal Digital Assistant</title>
+  <title>Nexora</title>
   <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Caveat:wght@400;600;700&family=Dancing+Script:wght@400;600;700&family=Great+Vibes&family=Gurajada&family=Inter:wght@400;500;600;700&family=Lakki+Reddy&family=Lora:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Serif+Telugu:wght@400;600;700&family=Pacifico&family=Poppins:wght@400;500;600;700&family=Sree+Krushnadevaraya&family=Timmana&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -997,6 +997,78 @@
       margin-bottom: 14px;
     }
 
+    .update-card {
+      overflow: hidden;
+      padding: 0;
+    }
+
+    .update-banner {
+      padding: 26px 22px 18px;
+      text-align: center;
+      color: #fff;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+    }
+
+    .update-banner-icon {
+      font-size: 38px;
+      margin-bottom: 8px;
+    }
+
+    .update-banner h3 {
+      margin: 0 0 5px;
+      font-size: 21px;
+    }
+
+    .update-version {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .update-content {
+      padding: 20px 22px 22px;
+    }
+
+    .update-message {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre-line;
+      margin: 8px 0 20px;
+    }
+
+    .update-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .update-actions button {
+      flex: 1;
+      padding: 12px;
+      border: 0;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .update-now-btn {
+      color: #fff;
+      background: #2563eb;
+    }
+
+    .update-later-btn {
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .privacy-frame {
+      width: 100%;
+      height: min(60vh, 480px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+    }
+
     .modal-field {
       width: 100%;
       padding: 12px 14px;
@@ -1152,6 +1224,7 @@
         <h1 class="dash-title">Choose Your Tool</h1>
       </div>
       <div class="header-actions">
+        <button class="round-btn" onclick="openView('appSettingsView')" title="App settings" aria-label="App settings">⚙️</button>
         <button class="round-btn" onclick="toggleFullScreen()" title="Full Screen">⛶</button>
         <button class="round-btn" onclick="toggleTheme()" id="themeBtn" title="Theme">🌙</button>
       </div>
@@ -1198,6 +1271,47 @@
         <div class="tile-icon">🌐</div>
         <div class="tile-title">Translator</div>
         <div class="sub-caption">Offline • Voice • Speech</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP SETTINGS -->
+<div id="appSettingsView" class="view">
+  <div class="container">
+    <div class="top-nav">
+      <button class="round-btn" onclick="openView('screen-home')" aria-label="Back to home">←</button>
+      <h2>Settings</h2>
+      <span></span>
+    </div>
+
+    <div class="white-card">
+      <div class="settings-group-label">NEXORA</div>
+      <div class="setting-item">
+        <div>
+          <div class="setting-title">App version</div>
+          <div class="setting-desc">Installed version</div>
+        </div>
+        <div class="setting-val">1.0.0</div>
+      </div>
+      <button class="full-black-btn" style="margin-top:14px" onclick="checkForUpdates(true)">Check for Updates</button>
+      <div id="updateCheckStatus" class="setting-desc" role="status" style="margin-top:10px"></div>
+    </div>
+
+    <div class="white-card">
+      <div class="settings-group-label">ABOUT</div>
+      <div class="setting-item">
+        <div>
+          <div class="setting-title">About Nexora</div>
+          <div class="setting-desc">Your personal suite of everyday tools</div>
+        </div>
+      </div>
+      <div class="setting-item" onclick="openPrivacyPolicy()">
+        <div>
+          <div class="setting-title">Privacy Policy</div>
+          <div class="setting-desc">How Nexora handles your information</div>
+        </div>
+        <div class="setting-val">›</div>
       </div>
     </div>
   </div>
@@ -1417,6 +1531,34 @@
 </div>
 
 <!-- NEW TASK MODAL -->
+<div id="updateModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="updateTitle">
+  <div class="modal-card update-card">
+    <div class="update-banner">
+      <div class="update-banner-icon" aria-hidden="true">✨</div>
+      <h3 id="updateTitle">New Update Available</h3>
+      <div id="updateVersion" class="update-version"></div>
+    </div>
+    <div class="update-content">
+      <div class="setting-title">What’s new</div>
+      <div id="updateMessage" class="update-message"></div>
+      <div class="update-actions">
+        <button class="update-later-btn" id="updateLaterButton" onclick="dismissUpdate()">Later</button>
+        <button class="update-now-btn" onclick="openPlayStore()">Update Now</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="privacyPolicyModal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Privacy Policy" onclick="if(event.target === this) this.classList.remove('open')">
+  <div class="modal-card" style="max-width:520px">
+    <div class="card-top-row" style="margin-bottom:14px">
+      <h3 style="margin:0">Privacy Policy</h3>
+      <button class="round-btn" onclick="document.getElementById('privacyPolicyModal').classList.remove('open')" aria-label="Close privacy policy">✕</button>
+    </div>
+    <iframe class="privacy-frame" src="privacy-policy.html" title="Nexora Privacy Policy"></iframe>
+  </div>
+</div>
+
 <div id="newTaskModal" class="modal-overlay">
   <div class="modal-card">
     <h3>New Task</h3>
@@ -1556,7 +1698,7 @@
     </div>
 
     <div id="musicHero" class="music-card music-hero">
-      <div class="music-eyebrow">OUTLET • SIGNATURE AUDIO</div>
+      <div class="music-eyebrow">NEXORA • SIGNATURE AUDIO</div>
       <div id="vinylStage" class="vinyl-stage">
         <div class="vinyl-disc"><div class="vinyl-label">♫</div><div class="vinyl-hole"></div></div>
       </div>
@@ -1662,6 +1804,67 @@
 </div>
 
 <script>
+  const APP_VERSION_NAME = '1.0.0';
+  const APP_VERSION_CODE = 1;
+  const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/sudheeradd639-bot/OutletPopupApp/main/version.json';
+  let latestUpdateManifest = null;
+
+  async function checkForUpdates(showStatus = false) {
+    const status = document.getElementById('updateCheckStatus');
+    if (showStatus) status.textContent = 'Checking for updates…';
+
+    try {
+      const response = await fetch(UPDATE_MANIFEST_URL, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`Update check failed (${response.status}).`);
+      const manifest = await response.json();
+      if (manifest.appName !== 'Nexora' ||
+          !Number.isInteger(manifest.versionCode) ||
+          typeof manifest.versionName !== 'string' ||
+          typeof manifest.updateMessage !== 'string' ||
+          typeof manifest.forceUpdate !== 'boolean' ||
+          typeof manifest.playStoreUrl !== 'string') {
+        throw new Error('The update manifest is incomplete or invalid.');
+      }
+      const storeUrl = new URL(manifest.playStoreUrl);
+      if (storeUrl.protocol !== 'https:' || storeUrl.hostname !== 'play.google.com') {
+        throw new Error('The update manifest contains an invalid Play Store URL.');
+      }
+
+      latestUpdateManifest = manifest;
+      if (manifest.versionCode > APP_VERSION_CODE) {
+        document.getElementById('updateVersion').textContent = `Version ${manifest.versionName}`;
+        document.getElementById('updateMessage').textContent = manifest.updateMessage;
+        document.getElementById('updateLaterButton').hidden = manifest.forceUpdate;
+        document.getElementById('updateModal').classList.add('open');
+        status.textContent = `Version ${manifest.versionName} is available.`;
+      } else if (showStatus) {
+        status.textContent = `You’re up to date (version ${APP_VERSION_NAME}).`;
+      }
+    } catch (error) {
+      console.error('Unable to check for Nexora updates', error);
+      if (showStatus) status.textContent = 'Could not check for updates. Check your connection and try again.';
+    }
+  }
+
+  function dismissUpdate() {
+    if (!latestUpdateManifest?.forceUpdate) {
+      document.getElementById('updateModal').classList.remove('open');
+    }
+  }
+
+  function openPlayStore() {
+    const storeUrl = latestUpdateManifest?.playStoreUrl;
+    if (!storeUrl) {
+      console.error('No Play Store URL is configured for this update.');
+      return;
+    }
+    window.location.href = storeUrl;
+  }
+
+  function openPrivacyPolicy() {
+    document.getElementById('privacyPolicyModal').classList.add('open');
+  }
+
   let settings = JSON.parse(localStorage.getItem('pda_todo_settings') || 'null') || {
     theme: 'Light',
     timeFormat: '12-hour',
@@ -1975,7 +2178,7 @@
       if (window.AndroidBridge) {
         window.AndroidBridge.scheduleAlarm(task.id, task.title, alarmAt);
       } else {
-        alert('Alarms are available in the Outlet Android app.');
+        alert('Alarms are available in the Nexora Android app.');
       }
     }
     closeNewTaskModal();
@@ -2784,7 +2987,7 @@
     if (window.AndroidBridge?.startVoiceInput) {
       window.AndroidBridge.startVoiceInput(sourceLanguageSelect.value);
     } else {
-      translatorStatus.textContent = 'Native voice input is available in the Outlet Android app.';
+      translatorStatus.textContent = 'Native voice input is available in the Nexora Android app.';
     }
   }
 
@@ -2817,6 +3020,7 @@
 
   renderSavedOfflinePhrases();
   applySettingsUI();
+  checkForUpdates();
 </script>
 </body>
 </html>

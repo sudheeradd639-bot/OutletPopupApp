@@ -2,5 +2,9 @@
 .idea/
 local.properties
 *.iml
+node_modules/
 /build/
 /app/build/
+/android/.gradle/
+/android/build/
+/android/app/build/

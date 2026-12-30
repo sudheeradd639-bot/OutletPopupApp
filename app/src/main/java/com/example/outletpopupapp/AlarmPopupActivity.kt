@@ -67,7 +67,7 @@ class AlarmPopupActivity : Activity() {
             elevation = dp(12).toFloat()
         }
         card.addView(TextView(this).apply {
-            text = "⏰ OUTLET ALARM"
+            text = "⏰ NEXORA ALARM"
             textSize = 14f
             setTextColor(Color.rgb(255, 107, 107))
             typeface = Typeface.DEFAULT_BOLD

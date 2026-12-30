@@ -130,17 +130,17 @@ class PopupService : Service() {
             setBackgroundColor(Color.rgb(38, 50, 56))
         }
         val title = TextView(this).apply {
-            text = "📦 Outlet"
+            text = "✨ Nexora"
             textSize = 16f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER_VERTICAL
-            contentDescription = "Drag to move Outlet"
+            contentDescription = "Drag to move Nexora"
             setOnTouchListener { _, event -> handleDrag(event) }
         }
         header.addView(title, LinearLayout.LayoutParams(0, dp(48), 1f))
-        header.addView(headerButton("—", "Minimize Outlet") { toggleMinimized() })
-        header.addView(headerButton("□", "Maximize or restore Outlet") { toggleMaximized() })
-        header.addView(headerButton("✕", "Close Outlet") { closeWindow() })
+        header.addView(headerButton("—", "Minimize Nexora") { toggleMinimized() })
+        header.addView(headerButton("□", "Maximize or restore Nexora") { toggleMaximized() })
+        header.addView(headerButton("✕", "Close Nexora") { closeWindow() })
         panel.addView(header, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             dp(48)
@@ -151,7 +151,21 @@ class PopupService : Service() {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             addJavascriptInterface(AndroidBridge(), "AndroidBridge")
-            webViewClient = WebViewClient()
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(
+                    view: WebView?,
+                    request: android.webkit.WebResourceRequest?
+                ): Boolean {
+                    val uri = request?.url ?: return false
+                    if (uri.scheme == "https" && uri.host == "play.google.com" ||
+                        uri.scheme == "market"
+                    ) {
+                        startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        return true
+                    }
+                    return false
+                }
+            }
             webChromeClient = object : WebChromeClient() {
                 override fun onShowFileChooser(
                     webView: WebView?,
@@ -182,7 +196,7 @@ class PopupService : Service() {
             textSize = 18f
             setTextColor(Color.rgb(96, 125, 139))
             gravity = Gravity.CENTER
-            contentDescription = "Drag to resize Outlet"
+            contentDescription = "Drag to resize Nexora"
             setOnTouchListener { _, event -> handleResize(event) }
         }
         footer.addView(resizeHandle, LinearLayout.LayoutParams(dp(36), dp(28)))
